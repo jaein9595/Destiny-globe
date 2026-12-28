@@ -119,6 +119,29 @@
       transition: transform 0.14s ease;
     }
     .cover-cta:active { transform: scale(0.97); }
+    .cover-status-btn {
+      margin-top: 14px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(186, 204, 255, 0.22);
+      background: rgba(255, 255, 255, 0.045);
+      color: #cfd9f7;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .cover-status-btn:active { transform: scale(0.97); border-color: rgba(245, 201, 123, 0.45); background: rgba(245, 201, 123, 0.10); }
+    .cover-status-emoji { font-size: 15px; line-height: 1; }
+    .cover-status-count { color: var(--gold); font-weight: 800; }
+    .cover-status-count[hidden] { display: none; }
 
     /* Funnel Card */
     .funnel {
@@ -463,26 +486,35 @@
 
     .note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); text-align: center; }
 
-    /* ── Cover friend-pin badge (only when shared pins already exist) ── */
-    .cover-pin-badge {
-      margin-top: 18px;
-      display: inline-flex;
+    /* ── 지구촌 현황 바로 보기 (globe-only) ── */
+    .globe-topbar {
+      display: none;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      max-width: 88vw;
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(186, 204, 255, 0.18);
-      background: rgba(255, 255, 255, 0.05);
-      color: #cfd9f7;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      line-height: 1.3;
-      text-align: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .cover-pin-badge[hidden] { display: none; }
+    #resultView.globe-only .globe-topbar { display: flex; }
+    #resultView.globe-only > .bar-row,
+    #resultView.globe-only > .hero-result,
+    #resultView.globe-only > .lower,
+    #resultView.globe-only > .progress-wrap,
+    #resultView.globe-only > details.details-fold { display: none !important; }
+    .globe-find-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 201, 123, 0.55);
+      background: rgba(245, 201, 123, 0.14);
+      color: #ffe6ad;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .globe-find-btn:active { transform: scale(0.97); background: rgba(245, 201, 123, 0.24); }
 
     /* ── Step 1 nickname / room fields ── */
     .field-hint { font-size: 11.5px; line-height: 1.4; color: #7483ab; }
@@ -724,7 +756,7 @@
       </div>
       <h1>당신이 진짜 있어야 할 곳</h1>
       <button type="button" class="cover-cta" id="startBtn">시작하기</button>
-      <div class="cover-pin-badge" id="coverPinBadge" hidden>지금 1명의 운명의 도시가 모여 있어요</div>
+      <button type="button" class="cover-status-btn" id="openGlobeBtn" aria-label="지구촌 현황 보기"><span class="cover-status-emoji" aria-hidden="true">🌍</span><span>지구촌 현황 보기</span><span class="cover-status-count" id="openGlobeCount" hidden></span></button>
     </section>
 
     <!-- Step-by-step Quiz Funnel -->
@@ -962,6 +994,10 @@
 
     <!-- Result Screen -->
     <main id="resultView">
+      <div class="globe-topbar" id="globeTopBar">
+        <button type="button" class="back-link" id="globeBackBtn">← 처음으로</button>
+        <button type="button" class="globe-find-btn" id="globeFindMineBtn">내 운명의 도시도 찾기 ✨</button>
+      </div>
       <div class="bar-row">
         <div style="font-size:13px;color:var(--gold);font-weight:700;" id="birthPill">--</div>
         <button type="button" class="mini-btn" id="restartBtn">다시 테스트</button>
@@ -1627,6 +1663,7 @@
       let samplePreviewOn = false;
       let selectedPinId = null;
       let resultVisible = false;
+      let globeOnlyMode = false;
 
       const visitKey = n => `destiny_visit_${n}`;
       const memoKey = n => `destiny_memo_${n}`;
@@ -1666,6 +1703,8 @@
         document.getElementById('coverView').style.display = 'none';
         document.getElementById('funnelView').style.display = 'none';
         document.getElementById('resultView').style.display = 'block';
+        document.getElementById('resultView').classList.remove('globe-only');
+        globeOnlyMode = false;
         resultVisible = true;
         const tzSign = Number(state.birth.tz)>=0 ? `+${state.birth.tz}` : state.birth.tz;
         document.getElementById('birthPill').textContent = `${state.birth.date} · ${state.birth.time} · ${state.birth.city || '서울'} (UTC${tzSign})`;
@@ -1814,22 +1853,49 @@
         }, 1500);
       };
 
-      document.getElementById('startBtn').onclick=()=>{
-        document.getElementById('coverView').style.display='none';
-        document.getElementById('funnelView').style.display='block';
-        showStep(1);
-      };
-
-      document.getElementById('restartBtn').onclick=()=>{
+      function showCover() {
         document.getElementById('resultView').style.display='none';
+        document.getElementById('resultView').classList.remove('globe-only');
         document.getElementById('funnelView').style.display='none';
         document.getElementById('coverView').style.display='flex';
         resultVisible = false;
+        globeOnlyMode = false;
         selectedPinId = null;
-        if (friendGlobe) friendGlobe.clearFocus();
+        if (friendGlobe) { friendGlobe.clearFocus(); if (friendGlobe.setMeet) friendGlobe.setMeet(null); }
         updateCoverBadge();
         showStep(1);
-      };
+      }
+      function startQuiz() {
+        document.getElementById('coverView').style.display='none';
+        document.getElementById('resultView').style.display='none';
+        document.getElementById('resultView').classList.remove('globe-only');
+        document.getElementById('funnelView').style.display='block';
+        resultVisible = false;
+        globeOnlyMode = false;
+        selectedPinId = null;
+        if (friendGlobe) { friendGlobe.clearFocus(); if (friendGlobe.setMeet) friendGlobe.setMeet(null); }
+        showStep(1);
+      }
+      function enterGlobeView() {
+        document.getElementById('coverView').style.display='none';
+        document.getElementById('funnelView').style.display='none';
+        const rv = document.getElementById('resultView');
+        rv.style.display='block';
+        rv.classList.add('globe-only');
+        resultVisible = true;
+        globeOnlyMode = true;
+        selectedPinId = null;
+        if (friendGlobe) friendGlobe.clearFocus();
+        renderFriendUI();
+        if (SUPABASE_ON) sfFetchRoom();
+        try { window.scrollTo(0, 0); } catch (e) {}
+      }
+
+      document.getElementById('startBtn').onclick = startQuiz;
+      document.getElementById('restartBtn').onclick = showCover;
+      document.getElementById('openGlobeBtn').onclick = enterGlobeView;
+      document.getElementById('globeBackBtn').onclick = showCover;
+      document.getElementById('globeFindMineBtn').onclick = startQuiz;
       document.querySelectorAll('#themeBar .chip').forEach(b=>b.onclick=()=>{ state.theme=b.dataset.theme; syncUrl(); renderResult(); });
       document.getElementById('copyLinkBtn').onclick=async()=>{
         syncUrl();
@@ -2384,12 +2450,15 @@
         );
       }
       function updateCoverBadge() {
-        const badge = document.getElementById('coverPinBadge');
-        if (!badge) return;
-        const friends = pins.filter(p => p.id !== myUid);
-        if (!friends.length) { badge.hidden = true; return; }
-        badge.hidden = false;
-        badge.textContent = `지금 ${pins.length}명의 운명의 도시가 모여 있어요`;
+        const btn = document.getElementById('openGlobeBtn');
+        const cnt = document.getElementById('openGlobeCount');
+        if (!btn) return;
+        const total = pins.length;
+        if (cnt) {
+          if (total > 0) { cnt.textContent = `· ${total}명`; cnt.hidden = false; }
+          else { cnt.textContent = ''; cnt.hidden = true; }
+        }
+        btn.setAttribute('aria-label', total > 0 ? `지구촌 현황 보기 · 지금 ${total}명` : '지구촌 현황 보기');
       }
       function saveRoomAndSync() {
         saveRoomPins(state.room, pins);
@@ -2610,6 +2679,9 @@
         if (emptyEl) {
           const friendCount = pins.filter(p => p.id !== myUid).length;
           emptyEl.hidden = !(friendCount === 0 && !samplePreviewOn);
+          emptyEl.textContent = (globeOnlyMode && pins.length === 0)
+            ? '아직 모인 핀이 없어요. ‘내 운명의 도시도 찾기 ✨’로 첫 핀을 남겨 보세요.'
+            : '초대 링크를 단톡방에 보내면 친구들 핀이 쌓여요';
         }
 
         const chipsEl = document.getElementById('pinChips');

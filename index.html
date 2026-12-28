@@ -731,6 +731,22 @@
     .meet-city { color: #ffd98f; }
     .meet-reason { margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: #cfe4ff; word-break: keep-all; }
     .meet-elem { margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: #9af0cf; word-break: keep-all; }
+    .meet-combo {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(154, 240, 207, 0.28);
+      background: rgba(120, 224, 184, 0.1);
+      font-size: 12.5px;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .meet-combo-pillars { flex-shrink: 0; font-size: 12px; font-weight: 900; letter-spacing: 0.01em; color: #ffe6ad; }
+    .meet-combo-line { color: #9af0cf; font-weight: 700; }
     .meet-copy-btn {
       margin-top: 10px;
       width: 100%;
@@ -1674,6 +1690,95 @@
         return m ? m[1] : '';
       }
       function meetElemLabel(e) { return e ? `${e}(${MEET_ELEM_HANJA[e]})` : ''; }
+
+      // ✨ 일주·일간 조합 한 줄 — 두 일주의 천간·지지만으로 결정적인 요약 멘트 (같은 입력 → 항상 같은 문구)
+      const PILLAR_STEM_HAP_LINES = {
+        '甲己': '“서로에게 스며드는 안정·찰떡 조합”',
+        '乙庚': '“부드러움과 단단함의 반전 케미 조합”',
+        '丙辛': '“화려함이 배가되는 시선 집중 조합”',
+        '丁壬': '“밤하늘에 별 뜨듯 은근하게 끌리는 조합”',
+        '戊癸': '“서로 다른 온도로 균형 맞는 감성 조합”'
+      };
+      const PILLAR_STEM_CHUNG_LINES = {
+        '甲庚': '“부딪힐수록 크게 자라는 직진 시너지 조합”',
+        '乙辛': '“예리한 감각이 통하는 팽팽한 매력 조합”',
+        '丙壬': '“심심할 틈 없는 도파민·스파크형 조합”',
+        '丁癸': '“예측 불가 반전이 있는 묘한 긴장감 조합”'
+      };
+      const PILLAR_SPECIAL_LINES = {
+        '丙午+壬午': '“심심할 틈 없는 도파민·스파크형 조합”'
+      };
+      const PILLAR_BRANCH_CHUNG_PAIRS = ['子午', '丑未', '寅申', '卯酉', '辰戌', '巳亥'];
+      const PILLAR_BRANCH_HAP_PAIRS = ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'];
+      const PILLAR_SELF_CLASH_BRANCHES = ['辰', '午', '酉', '亥'];
+      function parsePillarGanji(rawPillar) {
+        const s = String(rawPillar == null ? '' : rawPillar).trim();
+        if (!s) return null;
+        let stem = '', branch = '';
+        const hj = s.match(/([甲乙丙丁戊己庚辛壬癸])\s*([子丑寅卯辰巳午未申酉戌亥])/);
+        if (hj) { stem = hj[1]; branch = hj[2]; }
+        else {
+          const kr = s.match(/([갑을병정무기경신임계])\s*([자축인묘진사오미신유술해])/);
+          if (!kr) return null;
+          stem = STEMS_HJ[STEMS_KR.indexOf(kr[1])];
+          branch = BRANCH_HJ[BRANCH_KR.indexOf(kr[2])];
+        }
+        const si = STEMS_HJ.indexOf(stem), bi = BRANCH_HJ.indexOf(branch);
+        if (si < 0 || bi < 0) return null;
+        return { stem, branch, si, bi, elem: MEET_ELEMS[Math.floor(si / 2)], hanja: stem + branch };
+      }
+      function pillarBranchRelation(b1, b2) {
+        if (!b1 || !b2) return 'none';
+        if (b1 === b2) return PILLAR_SELF_CLASH_BRANCHES.indexOf(b1) >= 0 ? 'clash' : 'same';
+        const pair = b1 + b2;
+        if (PILLAR_BRANCH_CHUNG_PAIRS.some(p => p === pair || p[1] + p[0] === pair)) return 'clash';
+        if (PILLAR_BRANCH_HAP_PAIRS.some(p => p === pair || p[1] + p[0] === pair)) return 'combine';
+        return 'none';
+      }
+      // 두 일주(천간·지지)만으로 한 줄 조합을 반환. 일주가 없거나 형식에 맞지 않으면 null(→ 해당 줄 숨김).
+      function getPillarComboLine(myPillar, friendPillar) {
+        const a = parsePillarGanji(myPillar);
+        const b = parsePillarGanji(friendPillar);
+        if (!a || !b) return null;
+
+        // 1) 같은 일주 — 도플갱어
+        if (a.stem === b.stem && a.branch === b.branch) return '“거울 보는 듯 통하는 도플갱어 조합”';
+
+        // 2) 특수 일주 조합 — 丙午 + 壬午 (순서 무관): 천간충(丙壬)에 午午 자형까지 겹친 도파민 조합
+        const pairKey = [a.hanja, b.hanja].sort().join('+');
+        if (PILLAR_SPECIAL_LINES[pairKey]) return PILLAR_SPECIAL_LINES[pairKey];
+
+        const stemDiff = Math.abs(a.si - b.si);
+        const branchRel = pillarBranchRelation(a.branch, b.branch);
+
+        // 3) 천간합 5종 (甲己·乙庚·丙辛·丁壬·戊癸)
+        if (stemDiff === 5) {
+          const key = STEMS_HJ[Math.min(a.si, b.si)] + STEMS_HJ[Math.min(a.si, b.si) + 5];
+          if (PILLAR_STEM_HAP_LINES[key]) return PILLAR_STEM_HAP_LINES[key];
+        }
+        // 4) 천간충 4종 (甲庚·乙辛·丙壬·丁癸)
+        if (stemDiff === 6) {
+          const key = STEMS_HJ[Math.min(a.si, b.si)] + STEMS_HJ[Math.min(a.si, b.si) + 6];
+          if (PILLAR_STEM_CHUNG_LINES[key]) return PILLAR_STEM_CHUNG_LINES[key];
+        }
+        // 5) 같은 천간
+        if (a.stem === b.stem) return '“말 안 해도 결이 맞는 동지·소울메이트 조합”';
+
+        // 6) 오행 상생 (목→화→토→금→수→목) — 지지 합/충 여부에 따라 가볍게 변주
+        const isGen = MEET_GEN[a.elem] === b.elem || MEET_GEN[b.elem] === a.elem;
+        if (isGen) {
+          if (branchRel === 'clash') return '“티격태격해도 불꽃 터지는 응원단 조합”';
+          if (branchRel === 'combine') return '“손발이 척척 맞는 응원단 배터리 조합”';
+          return (meetStableHash(pairKey) % 2 === 0)
+            ? '“서로를 충전해 주는 찰떡 배터리 조합”'
+            : '“만나면 기운이 확 살아나는 응원단 조합”';
+        }
+        // 7) 오행 상극(그 외)
+        if (branchRel === 'clash') return '“정면으로 부딪혀 불꽃 터지는 밀당 도파민 조합”';
+        if (branchRel === 'combine') return '“달라서 더 끌리는 은근한 밀당 케미 조합”';
+        return '“다른 시선으로 자극을 주는 밀당 케미 조합”';
+      }
+
       // 두 핀의 도시·좌표·일주만으로 만날 도시와 궁합을 결정적으로 계산 (같은 입력 → 항상 같은 결과)
       function computeMeetCity(myPin, friendPin) {
         if (!myPin || !friendPin) return null;
@@ -1739,11 +1844,18 @@
         }
         const headline = `${headlinePrefix}${headlineCity}${headlineSuffix}`;
         const copyLine = sameCity ? `${headlinePrefix}${headlineCity}${headlineSuffix.replace(/ ✨$/, '')}` : headline;
-        const copyText = `${copyLine} ✨ (도시 궁합 ${score}%)\n우리 지구본에서 확인하기: ${MEET_SHARE_URL}`;
+
+        // 4) 일주·일간 한 줄 조합 (두 핀 모두 일주가 있을 때만 표시)
+        const comboLine = getPillarComboLine(myPin.pillar, friendPin.pillar);
+        const myGanji = parsePillarGanji(myPin.pillar), frGanji = parsePillarGanji(friendPin.pillar);
+        const comboPillars = (comboLine && myGanji && frGanji) ? `${myGanji.hanja} × ${frGanji.hanja}` : '';
+        const comboCopyHead = (comboLine && myGanji && frGanji) ? `${myGanji.hanja}×${frGanji.hanja}` : '';
+        const comboCopyLine = comboLine ? `${comboCopyHead} — ${comboLine}\n` : '';
+        const copyText = `${copyLine} ✨ (도시 궁합 ${score}%)\n${comboCopyLine}우리 지구본에서 확인하기: ${MEET_SHARE_URL}`;
 
         return {
           sameCity, meetCity, myCity, friendCity, myName, friendName,
-          score, relation, elementComment,
+          score, relation, elementComment, comboLine, comboPillars,
           headline, headlinePrefix, headlineCity, headlineSuffix, reason, copyText,
           from: { lat: myLat, lon: myLon },
           to: { lat: fLat, lon: fLon },
@@ -2909,14 +3021,27 @@
         headline.appendChild(citySpan);
         headline.appendChild(document.createTextNode(meet.headlineSuffix));
         const reason = document.createElement('div'); reason.className = 'meet-reason'; reason.textContent = meet.reason;
-        const elem = document.createElement('div'); elem.className = 'meet-elem'; elem.textContent = meet.elementComment;
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'meet-copy-btn'; btn.id = 'meetCopyBtn'; btn.textContent = '궁합 문구 복사';
         btn.onclick = async () => {
           const ok = await copyPlainText(meet.copyText);
           showGlobeToast(ok ? '복사됐어요!' : '복사가 안 되면 궁합 문구를 길게 눌러 직접 복사해 주세요.');
         };
-        wrap.appendChild(top); wrap.appendChild(headline); wrap.appendChild(reason); wrap.appendChild(elem); wrap.appendChild(btn);
+        wrap.appendChild(top); wrap.appendChild(headline); wrap.appendChild(reason);
+        if (meet.comboLine) {
+          // 일주·일간 한 줄 조합이 있으면 긴 오행 설명 대신 이 한 줄로 깔끔하게 마무리
+          const combo = document.createElement('div'); combo.className = 'meet-combo'; combo.id = 'meetCombo';
+          const comboPillars = document.createElement('span'); comboPillars.className = 'meet-combo-pillars';
+          comboPillars.textContent = `✨ ${meet.comboPillars} ·`;
+          const comboLineEl = document.createElement('span'); comboLineEl.className = 'meet-combo-line';
+          comboLineEl.textContent = meet.comboLine;
+          combo.appendChild(comboPillars); combo.appendChild(comboLineEl);
+          wrap.appendChild(combo);
+        } else {
+          const elem = document.createElement('div'); elem.className = 'meet-elem'; elem.textContent = meet.elementComment;
+          wrap.appendChild(elem);
+        }
+        wrap.appendChild(btn);
         return wrap;
       }
       function getMyPinForMeet() {
@@ -3257,7 +3382,7 @@
         getDayPillar, sanitizePin, sanitizeName, sanitizeRoom,
         mergePins, encodePinPayload, decodePinPayload, haversineKm, extractPinsFromText,
         buildGlobeShareUrl: () => buildGlobeShareUrl(),
-        computeMeetCity, getSelectedMeet: () => lastMeetResult,
+        computeMeetCity, getPillarComboLine, parsePillarGanji, getSelectedMeet: () => lastMeetResult,
         splitTagNote, joinTagNote, sanitizeNote, savePinNote,
         getPinEditor: () => (pinEditor ? Object.assign({}, pinEditor) : null),
         getMeet: () => (friendGlobe && friendGlobe.getMeet ? friendGlobe.getMeet() : null),

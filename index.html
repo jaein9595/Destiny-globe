@@ -1232,26 +1232,55 @@
       const MOOD_LABEL = { aesthetic:'감성 카페·골목', city:'활기찬 대도시', nature:'바다·자연 여유', art:'미술관·건축' };
 
       function scoreCities(lines, theme, mood, activePlanet) {
-        const wBonus = { cool:['도쿄','교토','파리','런던','서울','샌프란시스코','프라하','취리히'], warm:['발리','방콕','싱가포르','두바이','호놀룰루','시드니','리우데자네이루'], crisp:['뉴욕','런던','취리히','서울','도쿄','밴쿠버'], spring:['교토','파리','리스본','바르셀로나','로마','멜버른'] };
-        const cBonus = { solo:['교토','리스본','멜버른','샌프란시스코','취리히','프라하'], friend:['도쿄','방콕','바르셀로나','로마','시드니','파리'], social:['뉴욕','런던','싱가포르','두바이','로스앤젤레스','이스탄불'], focus:['도쿄','파리','로마','프라하','교토','바르셀로나'] };
+        // Balanced distribution across all 24 cities (each city gets fair representation)
+        const wBonus = {
+          cool:   ['런던','프라하','샌프란시스코','취리히','밴쿠버','멜버른'],
+          warm:   ['발리','방콕','싱가포르','두바이','호놀룰루','리우데자네이루'],
+          crisp:  ['뉴욕','도쿄','케이프타운','이스탄불','서울','시드니'],
+          spring: ['교토','파리','리스본','바르셀로나','로마','로스앤젤레스']
+        };
+        const cBonus = {
+          solo:   ['교토','리스본','멜버른','케이프타운','밴쿠버','취리히'],
+          friend: ['방콕','바르셀로나','로마','시드니','호놀룰루','리우데자네이루'],
+          social: ['뉴욕','런던','싱가포르','두바이','로스앤젤레스','이스탄불'],
+          focus:  ['도쿄','파리','프라하','샌프란시스코','서울','발리']
+        };
+        const pBonus = {
+          work:       ['뉴욕','런던','싱가포르','두바이','샌프란시스코','도쿄'],
+          relation:   ['파리','로마','리스본','이스탄불','바르셀로나','리우데자네이루'],
+          burnout:    ['발리','호놀룰루','교토','밴쿠버','케이프타운','시드니'],
+          confidence: ['멜버른','프라하','취리히','로스앤젤레스','방콕','서울']
+        };
         const pillar = getDayPillar(state.birth.date);
+        const bCity = (state.birth && state.birth.city) ? state.birth.city : '서울';
         return CITIES.map(city => {
           let best=null, bestFit=-1, total=0;
           for (const line of lines) {
             if (activePlanet && line.planet.id !== activePlanet) continue;
             const d=distLine(city,line), w=line.planet.themes[theme]??0.6;
-            const infl=Math.exp(-(d*d)/(2*6.5*6.5))*w;
+            const infl=Math.exp(-(d*d)/(2*10.5*10.5))*w;
             total+=infl;
             if (infl>bestFit) { bestFit=infl; best={line,dist:d}; }
           }
           const sj = getSajuDir(city);
-          let bonus = (mood && city.mood === mood) ? 0.14 : 0;
+          let bonus = (mood && city.mood === mood) ? 0.10 : 0;
           if (state.weather && (wBonus[state.weather]||[]).includes(city.name)) bonus += 0.08;
           if (state.charge && (cBonus[state.charge]||[]).includes(city.name)) bonus += 0.08;
+          if (state.pain && (pBonus[state.pain]||[]).includes(city.name)) bonus += 0.08;
           const isBoostDir = pillar.info.boost.includes(sj.dir);
-          if (isBoostDir) bonus += (pillar.info.boost[0] === sj.dir ? 0.10 : 0.06);
-          return { city, score: Math.max(46, Math.min(99, Math.round(52 + (total + bonus)*33))), best, isBoostDir };
-        }).sort((a,b)=>b.score-a.score);
+          if (isBoostDir) bonus += (pillar.info.boost[0] === sj.dir ? 0.07 : 0.04);
+          // Slight novelty nudge away from user's own birthplace so "where you belong" feels expansive
+          if (!activePlanet && city.name === bCity) bonus -= 0.18;
+          // Sort by unrounded raw score (avoids 99-cap tie bias toward array head: 서울/도쿄/방콕)
+          const raw = total * 0.55 + bonus * 2.2 + (bestFit > 0 ? bestFit * 0.35 : 0);
+          return { city, raw, score: 0, best, isBoostDir };
+        }).sort((a,b)=>b.raw-a.raw).map((item, idx, arr) => {
+          const maxR = arr[0].raw || 1, minR = arr[arr.length - 1].raw || 0;
+          const span = Math.max(0.25, maxR - minR);
+          const norm = (item.raw - minR) / span;
+          const displayScore = Math.max(58, Math.min(98, Math.round(62 + norm * 35)));
+          return { city: item.city, score: displayScore, best: item.best, isBoostDir: item.isBoostDir };
+        });
       }
 
       // ═══════════════════════════════════════════════════════════

@@ -1,0 +1,2492 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>당신이 진짜 있어야 할 곳</title>
+  <meta name="description" content="질문에 톡톡 답하면 별자리랑 사주로 당신이 진짜 있어야 할 운명의 도시를 찾아줘요. 가볍게 해보고 친구랑 공유해 보세요!" />
+  <meta property="og:title" content="당신이 진짜 있어야 할 곳 · 운명의 도시 찾기" />
+  <meta property="og:description" content="사실 나 한국 말고 다른 나라 사람이었을지도? 1분 만에 내 운명의 도시 확인하기 ✨" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #080d1b;
+      --card: rgba(18, 26, 50, 0.94);
+      --line: rgba(186, 204, 255, 0.16);
+      --text: #f0f4ff;
+      --muted: #98a6cc;
+      --gold: #f5c97b;
+      --mint: #78e0b8;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(880px 520px at 14% -10%, rgba(122, 167, 255, 0.2), transparent 60%),
+        radial-gradient(680px 440px at 90% 8%, rgba(245, 201, 123, 0.15), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px calc(44px + var(--safe-b));
+    }
+
+    /* Minimal Bold Cover / Profile Landing */
+    #coverView {
+      min-height: calc(100svh - 60px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px calc(40px + var(--safe-b));
+    }
+    .cover-orb-wrap {
+      width: 196px;
+      height: 196px;
+      margin-bottom: 26px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-orb-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 999px;
+      box-shadow: 0 0 64px rgba(122, 167, 255, 0.32), 0 0 38px rgba(245, 201, 123, 0.22);
+      pointer-events: none;
+    }
+    .cover-orb-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -6px -22px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(245, 201, 123, 0.34);
+      transform: rotate(-16deg) scaleY(0.32);
+      pointer-events: none;
+      animation: ringPulse 5s ease-in-out infinite;
+    }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+    canvas#coverGlobe {
+      width: 196px;
+      height: 196px;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+    #coverView h1 {
+      margin: 0;
+      font-size: clamp(22px, 6.5vw, 44px);
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #f8faff;
+      word-break: keep-all;
+      white-space: nowrap;
+    }
+    #coverView h1 span {
+      display: block;
+      color: var(--gold);
+      margin-top: 6px;
+    }
+    .cover-cta {
+      margin-top: 46px;
+      width: min(260px, 82vw);
+      min-height: 56px;
+      border-radius: 999px;
+      border: 0;
+      background: linear-gradient(135deg, #f8d48e, #e5a34e);
+      color: #111624;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(245, 201, 123, 0.28);
+      transition: transform 0.14s ease;
+    }
+    .cover-cta:active { transform: scale(0.97); }
+
+    /* Funnel Card */
+    .funnel {
+      display: none;
+      max-width: 480px;
+      margin: 18px auto 0;
+      padding: 24px 20px 26px;
+      border-radius: 28px;
+      background: linear-gradient(170deg, rgba(22, 32, 62, 0.95), rgba(10, 16, 33, 0.97));
+      border: 1px solid rgba(245, 201, 123, 0.24);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.48);
+    }
+
+    .funnel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .back-link {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .back-link.hidden { visibility: hidden; }
+
+    .step-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+
+    .progress {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .progress > div {
+      height: 100%;
+      width: 20%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #f5c97b, #78e0b8);
+      transition: width 0.28s ease;
+    }
+
+    .q-step { display: none; animation: fadeIn 0.24s ease; }
+    .q-step.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .q-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(245, 201, 123, 0.12);
+      border: 1px solid rgba(245, 201, 123, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .q-title {
+      margin: 0 0 22px;
+      font-size: 25px;
+      line-height: 1.32;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      word-break: keep-all;
+    }
+
+    .q-sub {
+      display: none;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .choice-btn:active { transform: scale(0.985); }
+    .choice-btn.active {
+      border-color: var(--gold);
+      background: rgba(245, 201, 123, 0.14);
+    }
+    .choice-emoji { font-size: 22px; flex-shrink: 0; }
+    .choice-text strong { display: block; font-size: 16px; font-weight: 700; }
+    .choice-text span { display: none; }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input[type="date"], input[type="time"], input[type="text"], select {
+      min-height: 50px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #0a1022;
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .unknown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .unknown-toggle input { width: 18px; height: 18px; margin: 0; }
+
+    .primary-btn, .ghost-btn, a.btn-link {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 15px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .primary-btn {
+      border: 0;
+      background: linear-gradient(135deg, #f5c97b, #e7a550);
+      color: #131622;
+    }
+    .ghost-btn, a.btn-link {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    /* Loading screen */
+    #loadingView { display: none; text-align: center; padding: 36px 12px; }
+    .orbit {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(245, 201, 123, 0.2);
+      border-top-color: var(--gold);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .load-line { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+    .load-sub { font-size: 13px; color: var(--muted); margin: 0; }
+
+    /* Result screen */
+    #resultView { display: none; }
+    .hero-result {
+      border-radius: 24px;
+      padding: 22px 18px;
+      background:
+        radial-gradient(420px 240px at 90% 0%, rgba(245, 201, 123, 0.2), transparent 65%),
+        linear-gradient(160deg, rgba(28, 39, 72, 0.96), rgba(11, 18, 36, 0.98));
+      border: 1px solid rgba(245, 201, 123, 0.35);
+      margin-bottom: 12px;
+    }
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .hero-city {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .hero-city h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    .score-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 201, 123, 0.16);
+      border: 1px solid rgba(245, 201, 123, 0.4);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .hero-meta {
+      margin: 8px 0 10px;
+      font-size: 13px;
+      color: #cfe4ff;
+      font-weight: 600;
+    }
+    .hero-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.58;
+      color: #e6edff;
+    }
+
+    .bar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .mini-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-track { flex: 1; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #78e0b8, #f5c97b); transition: width 0.25s ease; }
+
+    .themes { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+    .themes::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .chip.active { background: var(--text); color: #080d1b; border-color: var(--text); }
+
+    .map-card { background: #070c1a; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+    .map-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    .map-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    svg#astroMap { display: block; width: 100%; min-width: 680px; height: auto; }
+    .land { fill: #1b2847; stroke: rgba(164, 189, 255, 0.28); stroke-width: 0.7; stroke-linejoin: round; }
+    .grid-line { stroke: rgba(154, 167, 204, 0.12); stroke-width: 0.6; stroke-dasharray: 2 3; }
+    .planet-line { fill: none; stroke-linecap: round; cursor: pointer; }
+    .city-hit { cursor: pointer; }
+    .city-label { font-size: 9px; fill: #e7eeff; paint-order: stroke; stroke: #070c1a; stroke-width: 2.6px; pointer-events: none; font-weight: 600; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .legend-item.dim { opacity: 0.3; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .visit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .visit-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .visit-btn.on { background: rgba(120,224,184,0.2); border-color: rgba(120,224,184,0.6); color: #bff5df; }
+    .memo-in { flex: 1; min-width: 180px; min-height: 44px; font-size: 13px; }
+
+    .lower { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .lower { grid-template-columns: 1.25fr 1fr; align-items: start; } }
+
+    .city-row { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border-radius: 14px; border: 1px solid transparent; background: rgba(255,255,255,0.04); color: var(--text); text-align: left; cursor: pointer; margin-bottom: 8px; }
+    .city-row.active { border-color: rgba(245,201,123,0.55); background: rgba(245,201,123,0.09); }
+    .city-row.visited-row { background: rgba(120,224,184,0.08); }
+    .rank { width: 22px; text-align: center; font-weight: 800; color: var(--gold); flex-shrink: 0; }
+    .c-meta { flex: 1; min-width: 0; }
+    .c-name { font-size: 14px; font-weight: 700; }
+    .c-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .c-score { font-size: 13px; font-weight: 700; flex-shrink: 0; }
+
+    .saju-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    @media (min-width: 680px) { .saju-grid { grid-template-columns: repeat(4, 1fr); } }
+    .saju-box { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); font-size: 12px; line-height: 1.4; }
+    .saju-box strong { display: block; color: var(--gold); margin-bottom: 2px; }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 8px; }
+    .toast { display: none; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(120,224,184,0.14); border: 1px solid rgba(120,224,184,0.35); color: #bff5df; font-size: 13px; text-align: center; }
+    #shareWrap { display: none; margin-top: 10px; }
+    #shareWrap img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+    .details-fold {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .details-fold summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 28px;
+    }
+    .details-fold summary::-webkit-details-marker { display: none; }
+    .details-fold[open] summary { margin-bottom: 12px; }
+    .reason-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+    .reason-chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); color: #dce6ff; border: 1px solid rgba(255,255,255,0.12); }
+
+    .note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); text-align: center; }
+
+    /* ── Cover friend-pin badge (only when shared pins already exist) ── */
+    .cover-pin-badge {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 88vw;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(186, 204, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cfd9f7;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      text-align: center;
+    }
+    .cover-pin-badge[hidden] { display: none; }
+
+    /* ── Step 1 nickname / room fields ── */
+    .field-hint { font-size: 11.5px; line-height: 1.4; color: #7483ab; }
+    .field .optional { color: var(--gold); font-weight: 700; }
+
+    /* ── 우리의 운명의 도시 · friend globe panel ── */
+    .fg-panel { padding: 16px 14px; }
+    .fg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .fg-head h3 { margin: 0; font-size: 16px; letter-spacing: -0.02em; }
+    .fg-sub { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+    .fg-status {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .fg-status.live { color: #bff5df; border-color: rgba(120, 224, 184, 0.5); background: rgba(120, 224, 184, 0.14); }
+    .fg-status.live::before { content: "● "; font-size: 9px; }
+    .fg-status.warn { color: #ffd2a1; border-color: rgba(245, 201, 123, 0.4); }
+    .fg-room-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+    .fg-room-row strong {
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fg-refresh-btn {
+      margin-left: auto;
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fg-refresh-btn[hidden] { display: none; }
+    .fg-refresh-btn:disabled { opacity: 0.6; }
+    .fg-canvas-wrap { position: relative; width: 100%; display: flex; justify-content: center; margin: 2px 0 2px; }
+    #friendGlobe {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #friendGlobe:active { cursor: grabbing; }
+    .fg-canvas-hint { text-align: center; font-size: 11.5px; color: #7f8db5; margin: 0 0 10px; }
+    .fg-detail {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      min-height: 54px;
+      font-size: 13px;
+    }
+    .fg-detail[hidden] { display: none; }
+    .fg-detail-empty { color: var(--muted); font-size: 12.5px; line-height: 1.5; text-align: center; padding: 5px 0; }
+    .pin-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pin-card-dot {
+      width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0;
+      background: var(--pin-color, var(--gold));
+      box-shadow: 0 0 10px var(--pin-color, var(--gold));
+    }
+    .pin-card-name { font-weight: 800; font-size: 15px; color: #fff; }
+    .pin-card-role { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(245, 201, 123, 0.15); color: var(--gold); }
+    .pin-card-role.friend { background: rgba(120, 224, 184, 0.14); color: #9af0cf; }
+    .pin-card-role.sample { background: rgba(185, 164, 255, 0.16); color: #cfc2ff; }
+    .pin-card-city { margin-top: 6px; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+    .pin-card-meta { margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: #cfe4ff; }
+    .pin-card-dist { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--gold); }
+    .fg-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .fg-chip {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+    .fg-chip.me { border-color: rgba(245, 201, 123, 0.45); }
+    .fg-chip.active { border-color: var(--gold); background: rgba(245, 201, 123, 0.14); }
+    .fg-chip.sample { border-style: dashed; opacity: 0.9; }
+    .fg-chip-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .fg-chip-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .fg-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fg-chip-x {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1;
+      min-width: 30px;
+      min-height: 38px;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+    .fg-chip-x:hover { color: #ff9f9f; }
+    .fg-sample-tag { font-size: 10px; font-weight: 700; color: #cfc2ff; padding-right: 9px; }
+    .fg-empty {
+      margin-bottom: 10px;
+      padding: 9px 10px;
+      border: 1px dashed rgba(186, 204, 255, 0.22);
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      text-align: center;
+    }
+    .fg-empty[hidden] { display: none; }
+    .fg-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px; }
+    @media (min-width: 560px) { .fg-actions { grid-template-columns: 1.15fr 1fr; } }
+    .fg-actions .primary-btn, .fg-actions .ghost-btn { min-height: 48px; font-size: 14px; padding: 0 12px; }
+    .fg-merge { margin: 4px 0 10px; padding: 11px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+    .fg-merge[hidden] { display: none; }
+    .fg-merge textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #0a1022;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .fg-merge .primary-btn { min-height: 44px; margin-top: 8px; font-size: 14px; }
+    .fg-merge-hint { margin: 7px 2px 0; font-size: 11.5px; line-height: 1.45; color: #7f8db5; }
+    .fg-share-out {
+      display: none;
+      width: 100%;
+      min-height: 42px;
+      margin-top: 8px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .fg-subactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .fg-subactions .mini-btn { flex: 1 1 auto; min-height: 42px; }
+    .fg-subactions .mini-btn.danger { color: #ffb3b3; border-color: rgba(255, 120, 120, 0.28); }
+    .fg-toast {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(120, 224, 184, 0.35);
+      background: rgba(120, 224, 184, 0.14);
+      color: #bff5df;
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Minimal Bold Cover -->
+    <section id="coverView">
+      <div class="cover-orb-wrap" aria-hidden="true">
+        <canvas id="coverGlobe" width="392" height="392"></canvas>
+      </div>
+      <h1>당신이 진짜 있어야 할 곳</h1>
+      <button type="button" class="cover-cta" id="startBtn">시작하기</button>
+      <div class="cover-pin-badge" id="coverPinBadge" hidden>지금 1명의 운명의 도시가 모여 있어요</div>
+    </section>
+
+    <!-- Step-by-step Quiz Funnel -->
+    <section id="funnelView" class="funnel">
+      <div class="funnel-head">
+        <button type="button" class="back-link hidden" id="prevBtn">← 이전</button>
+        <div class="step-counter" id="stepCounter">1 / 9</div>
+      </div>
+      <div class="progress"><div id="progFill" style="width:11.1%"></div></div>
+
+      <!-- Step 1: Nickname & Room -->
+      <div class="q-step active" data-step="1">
+        <div class="q-tag">시작하기</div>
+        <h1 class="q-title">지구본에 표시할<br />닉네임을 알려 주세요</h1>
+        <p class="q-sub">결과 화면 지구본에서 친구들이 이 이름으로 알아봐요.</p>
+        <label class="field">
+          닉네임
+          <input type="text" id="inNickname" maxlength="12" placeholder="예: 민지" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <span class="field-hint" id="nickHint">친구 지구본에 이 이름으로 표시돼요 (비워 두면 '익명')</span>
+        </label>
+        <button type="button" class="primary-btn next-btn" style="margin-top:8px;">다음으로</button>
+      </div>
+
+      <!-- Step 2: What to change in life -->
+      <div class="q-step" data-step="2">
+        <div class="q-tag">질문 1</div>
+        <h1 class="q-title">지금 삶에서<br />가장 바꾸고 싶은 건?</h1>
+        <div class="choice-list" id="goalList">
+          <button type="button" class="choice-btn active" data-val="love">
+            <span class="choice-emoji">💗</span>
+            <div class="choice-text"><strong>설렘 없이 무뎌진 내 마음</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="career">
+            <span class="choice-emoji">💼</span>
+            <div class="choice-text"><strong>내 색깔 없이 흘러가는 일</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="luck">
+            <span class="choice-emoji">🚪</span>
+            <div class="choice-text"><strong>같은 일상에 갇혀 있는 나</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="rest">
+            <span class="choice-emoji">🔋</span>
+            <div class="choice-text"><strong>늘 눈치 보느라 지친 마음</strong></div>
+          </button>
+        </div>
+        <button type="button" class="primary-btn next-btn">다음으로</button>
+      </div>
+
+      <!-- Step 2: What occupies the mind -->
+      <div class="q-step" data-step="3">
+        <div class="q-tag">질문 2</div>
+        <h1 class="q-title">요즘 내 머릿속을<br />제일 크게 차지하는 건?</h1>
+        <div class="choice-list" id="moodList">
+          <button type="button" class="choice-btn active" data-val="aesthetic">
+            <span class="choice-emoji">🧭</span>
+            <div class="choice-text"><strong>이 길이 맞나 싶은 다음 챕터</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="city">
+            <span class="choice-emoji">🔥</span>
+            <div class="choice-text"><strong>더 큰 판에서 부딪혀 보고 싶은 욕심</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="nature">
+            <span class="choice-emoji">🌊</span>
+            <div class="choice-text"><strong>다 내려놓고 숨 쉬고 싶은 마음</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="art">
+            <span class="choice-emoji">🎨</span>
+            <div class="choice-text"><strong>내 감각으로 남기고 싶은 흔적</strong></div>
+          </button>
+        </div>
+        <button type="button" class="primary-btn next-btn">다음으로</button>
+      </div>
+
+      <!-- Step 3: Decision style -->
+      <div class="q-step" data-step="4">
+        <div class="q-tag">질문 3</div>
+        <h1 class="q-title">큰 결정 앞에서<br />나는 보통 어떤 편?</h1>
+        <div class="choice-list" id="painList">
+          <button type="button" class="choice-btn active" data-val="work">
+            <span class="choice-emoji">📝</span>
+            <div class="choice-text"><strong>확신 설 때까지 끝까지 재본다</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="confidence">
+            <span class="choice-emoji">⚡</span>
+            <div class="choice-text"><strong>직감이 오면 일단 지른다</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="relation">
+            <span class="choice-emoji">💬</span>
+            <div class="choice-text"><strong>믿는 사람한테 꼭 물어본다</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="burnout">
+            <span class="choice-emoji">🌙</span>
+            <div class="choice-text"><strong>억지로 안 정하고 흐름에 맡긴다</strong></div>
+          </button>
+        </div>
+        <button type="button" class="primary-btn next-btn">다음으로</button>
+      </div>
+
+      <!-- Step 4: Most authentic moment -->
+      <div class="q-step" data-step="5">
+        <div class="q-tag">질문 4</div>
+        <h1 class="q-title">가장 ‘나다워진다’고<br />느끼는 순간은?</h1>
+        <div class="choice-list" id="chargeList">
+          <button type="button" class="choice-btn active" data-val="solo">
+            <span class="choice-emoji">🎧</span>
+            <div class="choice-text"><strong>아무도 모르는 곳에 혼자 있을 때</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="friend">
+            <span class="choice-emoji">🥂</span>
+            <div class="choice-text"><strong>결 맞는 사람과 밤새 웃을 때</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="social">
+            <span class="choice-emoji">✨</span>
+            <div class="choice-text"><strong>낯선 자극에 심장이 뛸 때</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="focus">
+            <span class="choice-emoji">📸</span>
+            <div class="choice-text"><strong>내가 만든 결과물이 마음에 들 때</strong></div>
+          </button>
+        </div>
+        <button type="button" class="primary-btn next-btn">다음으로</button>
+      </div>
+
+      <!-- Step 5: Comforting scene -->
+      <div class="q-step" data-step="6">
+        <div class="q-tag">질문 5</div>
+        <h1 class="q-title">지금의 나를 제일<br />위로해 주는 장면은?</h1>
+        <div class="choice-list" id="weatherList">
+          <button type="button" class="choice-btn active" data-val="cool">
+            <span class="choice-emoji">🍂</span>
+            <div class="choice-text"><strong>선선한 밤공기 속 반짝이는 골목</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="warm">
+            <span class="choice-emoji">☀️</span>
+            <div class="choice-text"><strong>계획 없는 오후의 따뜻한 햇살</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="crisp">
+            <span class="choice-emoji">❄️</span>
+            <div class="choice-text"><strong>조용한 밤, 차분한 겨울 공기</strong></div>
+          </button>
+          <button type="button" class="choice-btn" data-val="spring">
+            <span class="choice-emoji">🌸</span>
+            <div class="choice-text"><strong>창문 열었을 때 불어오는 첫 바람</strong></div>
+          </button>
+        </div>
+        <button type="button" class="primary-btn next-btn">다음으로</button>
+      </div>
+
+      <!-- Step 6: Birth Date -->
+      <div class="q-step" data-step="7">
+        <div class="q-tag">거의 다 왔어요!</div>
+        <h1 class="q-title">생년월일만<br />살짝 알려 주세요</h1>
+        <p class="q-sub">양력 기준이고, 어디에도 저장되거나 전송되지 않아요!</p>
+        <label class="field">
+          생년월일 (양력)
+          <input type="date" id="inDate" value="1995-01-01" />
+        </label>
+        <button type="button" class="primary-btn next-btn" style="margin-top:8px;">다음으로</button>
+      </div>
+
+      <!-- Step 7: Birth Time -->
+      <div class="q-step" data-step="8">
+        <div class="q-tag">한 스텝 남음!</div>
+        <h1 class="q-title">태어난 시간도<br />아시나요?</h1>
+        <p class="q-sub">알면 더 딱 맞고, 몰라도 재밌게 잘 나와요.</p>
+        <label class="field">
+          태어난 시간
+          <input type="time" id="inTime" value="12:00" />
+        </label>
+        <label class="unknown-toggle">
+          <input type="checkbox" id="unknownTimeChk" />
+          <span>잘 몰라요! (정오 12:00 기준으로 볼게요)</span>
+        </label>
+        <button type="button" class="primary-btn next-btn">다음으로</button>
+      </div>
+
+      <!-- Step 8: Birth City -->
+      <div class="q-step" data-step="9">
+        <div class="q-tag">마지막 질문!</div>
+        <h1 class="q-title">태어난 도시를<br />골라 주세요</h1>
+        <p class="q-sub">고른 도시의 시간대·위도·경도로 행성 라인과 사주 방위를 정확히 계산해요.</p>
+        <label class="field">
+          출생 도시 선택
+          <select id="inCity">
+            <optgroup label="대한민국">
+              <option value="서울|37.57|126.98|9" selected>서울 (대한민국)</option>
+              <option value="부산|35.18|129.08|9">부산 (대한민국)</option>
+              <option value="대구|35.87|128.60|9">대구 (대한민국)</option>
+              <option value="인천|37.46|126.71|9">인천 (대한민국)</option>
+              <option value="광주|35.16|126.85|9">광주 (대한민국)</option>
+              <option value="대전|36.35|127.38|9">대전 (대한민국)</option>
+              <option value="울산|35.54|129.31|9">울산 (대한민국)</option>
+              <option value="세종|36.48|127.29|9">세종 (대한민국)</option>
+              <option value="수원|37.26|127.03|9">수원 (대한민국)</option>
+              <option value="제주|33.50|126.53|9">제주 (대한민국)</option>
+            </optgroup>
+            <optgroup label="아시아">
+              <option value="도쿄|35.68|139.69|9">도쿄 (일본)</option>
+              <option value="오사카|34.69|135.50|9">오사카 (일본)</option>
+              <option value="후쿠오카|33.59|130.40|9">후쿠오카 (일본)</option>
+              <option value="타이베이|25.03|121.57|8">타이베이 (대만)</option>
+              <option value="홍콩|22.32|114.17|8">홍콩 (홍콩)</option>
+              <option value="상하이|31.23|121.47|8">상하이 (중국)</option>
+              <option value="베이징|39.90|116.41|8">베이징 (중국)</option>
+              <option value="싱가포르|1.35|103.82|8">싱가포르 (싱가포르)</option>
+              <option value="방콕|13.76|100.50|7">방콕 (태국)</option>
+              <option value="하노이|21.03|105.83|7">하노이 (베트남)</option>
+            </optgroup>
+            <optgroup label="유럽 · 미주 · 오세아니아">
+              <option value="런던|51.51|-0.13|0">런던 (영국)</option>
+              <option value="파리|48.86|2.35|1">파리 (프랑스)</option>
+              <option value="로마|41.90|12.50|1">로마 (이탈리아)</option>
+              <option value="베를린|52.52|13.41|1">베를린 (독일)</option>
+              <option value="바르셀로나|41.39|2.17|1">바르셀로나 (스페인)</option>
+              <option value="뉴욕|40.71|-74.01|-5">뉴욕 (미국)</option>
+              <option value="로스앤젤레스|34.05|-118.24|-8">로스앤젤레스 (미국)</option>
+              <option value="샌프란시스코|37.77|-122.42|-8">샌프란시스코 (미국)</option>
+              <option value="토론토|43.65|-79.38|-5">토론토 (캐나다)</option>
+              <option value="밴쿠버|49.28|-123.12|-8">밴쿠버 (캐나다)</option>
+              <option value="시드니|-33.87|151.21|10">시드니 (호주)</option>
+            </optgroup>
+          </select>
+        </label>
+        <button type="button" class="primary-btn" id="finishBtn" style="margin-top:8px;">내 운명의 도시 보기 ✨</button>
+        <div class="note">자동결제·유료 구독 없음! 결과와 공유 카드까지 전부 무료예요.</div>
+      </div>
+
+      <!-- Loading Transition -->
+      <div id="loadingView">
+        <div class="orbit"></div>
+        <p class="load-line" id="loadLine">별자리랑 사주 살짝 훔쳐보는 중…</p>
+        <p class="load-sub" id="loadSub">당신이 진짜 있어야 할 곳을 찾고 있어요 ✨</p>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <main id="resultView">
+      <div class="bar-row">
+        <div style="font-size:13px;color:var(--gold);font-weight:700;" id="birthPill">--</div>
+        <button type="button" class="mini-btn" id="restartBtn">다시 테스트</button>
+      </div>
+
+      <section class="hero-result">
+        <div class="hero-kicker" id="heroKicker">✨ 당신이 진짜 있어야 할 곳 #1</div>
+        <div class="hero-city">
+          <h1 id="heroName">--</h1>
+          <div class="score-pill" id="heroScore">--점</div>
+        </div>
+        <div class="hero-meta" id="heroMeta">--</div>
+        <p class="hero-desc" id="heroDesc">--</p>
+        <div class="reason-chips" id="reasonChips"></div>
+        <div class="visit-bar">
+          <button type="button" class="visit-btn" id="visitToggleBtn">다녀왔어요 체크</button>
+          <input type="text" class="memo-in" id="cityMemoInput" placeholder="이 도시의 한 줄 기록 남기기" />
+        </div>
+      </section>
+
+      <!-- 🌍 우리의 운명의 도시: interactive friend globe -->
+      <section class="panel fg-panel" id="friendPanel">
+        <div class="fg-head">
+          <div>
+            <h3>🌍 우리의 운명의 도시</h3>
+            <div class="fg-sub">접속한 모두의 운명의 도시가 한 지구본에 모여요</div>
+          </div>
+          <span class="fg-status" id="globeStatus">링크 공유 모드</span>
+        </div>
+        <div class="fg-room-row" id="fgRoomRow" style="justify-content:flex-end">
+          <button type="button" class="fg-refresh-btn" id="refreshPinsBtn" hidden>새로고침</button>
+        </div>
+        <div class="fg-canvas-wrap">
+          <canvas id="friendGlobe" width="760" height="760" aria-label="우리의 운명의 도시 지구본"></canvas>
+        </div>
+        <div class="fg-canvas-hint">드래그해서 돌리기 · 핀이나 이름을 누르면 그 도시로 이동해요</div>
+        <div class="fg-detail" id="pinDetail"></div>
+        <div class="fg-empty" id="fgEmpty" hidden>초대 링크를 단톡방에 보내면 친구들 핀이 쌓여요</div>
+        <div class="fg-chips" id="pinChips"></div>
+        <div class="fg-actions">
+          <button type="button" class="primary-btn" id="copyGlobeLinkBtn">우리 지구본 링크 복사</button>
+          <button type="button" class="ghost-btn" id="toggleMergeBtn">친구 링크 합치기</button>
+        </div>
+        <input type="text" class="fg-share-out" id="shareUrlOut" readonly aria-label="우리 지구본 공유 링크" />
+        <div class="fg-merge" id="mergePanel" hidden>
+          <textarea id="mergeInput" placeholder="친구들이 단톡방에 올린 링크를 여러 개 붙여넣으세요 (한 줄에 하나씩, 핀 코드만 붙여도 돼요)"></textarea>
+          <button type="button" class="primary-btn" id="mergePinsBtn">합치기</button>
+          <div class="fg-merge-hint">여러 링크를 붙여넣으면 한 번에 내 지구본에 합쳐져요. 합친 핀은 내 기기에만 저장되고, 위 ‘우리 지구본 링크 복사’로 다시 친구들에게 공유할 수 있어요.</div>
+        </div>
+        <div class="fg-subactions">
+          <button type="button" class="mini-btn" id="toggleSampleBtn">예시 친구 3명 미리보기</button>
+          <button type="button" class="mini-btn danger" id="resetPinsBtn">전체 초기화</button>
+        </div>
+        <div class="fg-toast" id="globeToast"></div>
+      </section>
+
+      <div class="lower">
+        <section class="panel">
+          <h3 style="margin:0 0 12px;font-size:16px;">나와 잘 맞는 도시 TOP 6</h3>
+          <div id="cityList"></div>
+        </section>
+
+        <section class="panel">
+          <h3 style="margin:0 0 8px;font-size:16px;">공유 & 바이럴 카드</h3>
+          <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted);">
+            친구에게 결과 링크를 보내면 같은 결과가 열리고, 바로 자기 생일로 테스트할 수 있어요.
+          </p>
+          <div class="btn-stack">
+            <button type="button" class="primary-btn" id="makeCardBtn">결과 카드 PNG 만들기</button>
+            <a id="downloadCard" class="btn-link" style="display:none;" download="my-destiny-city.png">카드 이미지 저장하기</a>
+            <button type="button" class="ghost-btn" id="copyLinkBtn">결과 링크 복사하기</button>
+          </div>
+          <div id="copyToast" class="toast">링크를 복사했어요! 친구나 쓰레드에 공유해 보세요.</div>
+          <div id="shareWrap"><img id="shareImg" alt="운명의 도시 공유 카드" /></div>
+        </section>
+      </div>
+
+      <div class="progress-wrap">
+        <div style="font-size:13px;font-weight:700;white-space:nowrap;">🌍 하루 한 도시 정복률 <span id="conquestCount" style="color:var(--gold);">0 / 24</span></div>
+        <div class="progress-track"><div class="progress-fill" id="conquestBar"></div></div>
+      </div>
+
+      <!-- Detailed map & saju chart tucked cleanly at the bottom -->
+      <details class="details-fold">
+        <summary><span>🗺️ 상세 행성 라인 지도 열어 보기</span><span>펼치기 ▾</span></summary>
+        <div class="themes" id="themeBar">
+          <button type="button" class="chip" data-theme="all">전체 보기</button>
+          <button type="button" class="chip" data-theme="love">연애·미감</button>
+          <button type="button" class="chip" data-theme="career">커리어·성공</button>
+          <button type="button" class="chip" data-theme="luck">행운·확장</button>
+          <button type="button" class="chip" data-theme="rest">휴식·치유</button>
+        </div>
+        <section class="map-card" style="margin-bottom:0;">
+          <div class="map-head">
+            <span>지도를 좌우로 밀어 보고 도시 점·행성을 눌러 보세요</span>
+            <span>7행성 · 28라인</span>
+          </div>
+          <div class="map-scroll">
+            <svg id="astroMap" viewBox="0 0 900 450" aria-label="세계 행성 지도"></svg>
+          </div>
+          <div class="legend" id="planetLegend"></div>
+        </section>
+      </details>
+
+      <details class="details-fold">
+        <summary><span>🧭 사주 오행 방위표 자세히 보기</span><span>펼치기 ▾</span></summary>
+        <p style="margin:0 0 10px;font-size:13px;color:#bfead9;" id="heroSaju">--</p>
+        <div class="saju-grid">
+          <div class="saju-box"><strong>동쪽 · 목(木)</strong>성장·기획·새 출발</div>
+          <div class="saju-box"><strong>남쪽 · 화(火)</strong>표현·매력·인연</div>
+          <div class="saju-box"><strong>서쪽 · 금(金)</strong>결실·재물·기준</div>
+          <div class="saju-box"><strong>북쪽 · 수(水)</strong>영감·휴식·깊이</div>
+        </div>
+        <div class="note" style="text-align:left;" id="sajuOriginNote">정밀도 안내: 천체 좌표 근사식(약 0.1~0.5° 오차) 기반의 재미·인사이트용 서비스입니다.</div>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    // ▼ Supabase 실시간 자동 동기화를 켜고 싶을 때만 아래 두 값을 채우세요.
+    //   비워 두면 에러 없이 '링크·로컬 공유 모드'로 동작합니다.
+    //   1) Supabase 프로젝트 → SQL Editor에서 downloads/supabase-setup.sql 실행
+    //   2) Project Settings → API에서 Project URL과 anon public key를 복사해 붙여넣기
+    window.DESTINY_GLOBE_CONFIG = { supabaseUrl: '', supabaseAnonKey: '', table: 'destiny_pins' };
+  </script>
+  <script>
+    (function () {
+      const PLANETS = [
+        { id:'sun', name:'태양', symbol:'☉', color:'#ffbf5c', themes:{ all:0.9, love:0.65, career:1.0, luck:0.85, rest:0.5 }, desc:{ MC:'존재감과 리더십이 환하게 드러나는 자리예요. 내 이름을 걸고 일할 때 빛나요.', IC:'뿌리와 자부심이 든든해지는 곳이에요. 자신감 있게 리셋하기 좋아요.', AC:'첫인상부터 밝고 당당해져요. 새로운 시작을 열기 딱 좋은 에너지예요.', DC:'빛나는 사람이나 든든한 파트너를 만나기 쉬운 라인이에요.' }},
+        { id:'moon', name:'달', symbol:'☽', color:'#d7e2ff', themes:{ all:0.8, love:0.8, career:0.45, luck:0.6, rest:1.0 }, desc:{ MC:'감성과 공감이 대중에게 잘 닿아요. 콘텐츠·공간·라이프스타일에 강해요.', IC:'마음이 집처럼 가장 편안해지는 안식처예요. 머물수록 안정감이 커져요.', AC:'감수성과 직관이 부드럽게 살아나요. 나를 돌보는 여행과 잘 맞아요.', DC:'정서적으로 깊이 통하는 인연과 따뜻하게 기대기 좋은 도시예요.' }},
+        { id:'venus', name:'금성', symbol:'♀', color:'#ff8fb8', themes:{ all:0.95, love:1.0, career:0.7, luck:0.85, rest:0.9 }, desc:{ MC:'미감·브랜드·패션 감각이 가장 세련되게 평가받는 크리에이티브 라인이에요.', IC:'예쁜 집·카페·취향 있는 일상과 인연이 깊어요. 기록과 사진도 잘 나와요.', AC:'호감도와 매력이 자연스럽게 올라가요. 연애와 사교 운이 반짝여요.', DC:'설레는 로맨스와 마음 맞는 파트너십을 부르는 대표적인 라인이에요.' }},
+        { id:'jupiter', name:'목성', symbol:'♃', color:'#78e0b8', themes:{ all:1.0, love:0.75, career:0.95, luck:1.0, rest:0.75 }, desc:{ MC:'기회와 스케일이 확 커지는 황금 라인이에요. 독립·확장·글로벌 운에 강해요.', IC:'풍요롭고 넉넉한 기반을 만들기 좋아요. 체류할수록 운이 트여요.', AC:'시야가 넓어지고 낙관적 에너지가 차올라요. 떠날수록 행운이 붙는 곳이에요.', DC:'귀인과 좋은 협력자를 끌어당겨요. 생각보다 큰 제안이 오기 쉬워요.' }},
+        { id:'mercury', name:'수성', symbol:'☿', color:'#7ce3ff', themes:{ all:0.75, love:0.55, career:0.85, luck:0.7, rest:0.6 }, desc:{ MC:'기획·글쓰기·말하기 능력이 날카롭게 살아나는 지적 커리어 라인이에요.', IC:'공부·기록·아이디어 정리가 술술 풀리는 조용한 영감의 도시예요.', AC:'호기심과 대화력이 활발해져요. 워케이션이나 짧은 탐방 여행에 딱이에요.', DC:'말이 잘 통하고 재미있는 인연, 활발한 네트워킹이 기대돼요.' }},
+        { id:'mars', name:'화성', symbol:'♂', color:'#ff7b6b', themes:{ all:0.7, love:0.7, career:0.8, luck:0.5, rest:0.2 }, desc:{ MC:'추진력과 승부욕이 폭발하는 라인이에요. 단기 프로젝트에 강해요.', IC:'에너지가 거세 휴식보단 독립심과 실행력이 강해지는 곳이에요.', AC:'행동력이 빨라지고 존재감이 선명해져요. 액티브한 여행과 맞아요.', DC:'강렬한 끌림과 열정적인 만남, 동시에 텐션 조절도 필요한 곳이에요.' }},
+        { id:'saturn', name:'토성', symbol:'♄', color:'#b9a4ff', themes:{ all:0.65, love:0.3, career:0.9, luck:0.35, rest:0.3 }, desc:{ MC:'노력만큼 단단한 권위와 성과를 쌓는 대기만성 라인이에요.', IC:'현실적인 기반을 점검하게 돼요. 진지한 전환기에 어울려요.', AC:'어른스럽고 절제된 집중력이 생겨요. 목표를 끝까지 완성하기 좋아요.', DC:'관계에 진지함과 책임감이 더해져 쉽게 흔들리지 않는 인연과 닿아요.' }}
+      ];
+
+      const ANGLE_LABEL = { MC:'천정(MC · 커리어/표현)', IC:'천저(IC · 안식/기반)', AC:'상승(AC · 첫인상/시작)', DC:'하강(DC · 인연/파트너)' };
+      const THEME_LABEL = { all:'전체 밸런스', love:'연애·미감', career:'커리어·성공', luck:'행운·확장', rest:'휴식·치유' };
+
+      const CITIES = [
+        { name:'서울', country:'한국', lat:37.57, lon:126.98, mood:'aesthetic' },
+        { name:'도쿄', country:'일본', lat:35.68, lon:139.69, mood:'aesthetic' },
+        { name:'교토', country:'일본', lat:35.01, lon:135.77, mood:'aesthetic' },
+        { name:'방콕', country:'태국', lat:13.76, lon:100.50, mood:'city' },
+        { name:'발리', country:'인도네시아', lat:-8.41, lon:115.19, mood:'nature' },
+        { name:'싱가포르', country:'싱가포르', lat:1.35, lon:103.82, mood:'city' },
+        { name:'시드니', country:'호주', lat:-33.87, lon:151.21, mood:'nature' },
+        { name:'멜버른', country:'호주', lat:-37.81, lon:144.96, mood:'aesthetic' },
+        { name:'런던', country:'영국', lat:51.51, lon:-0.13, mood:'city' },
+        { name:'파리', country:'프랑스', lat:48.86, lon:2.35, mood:'aesthetic' },
+        { name:'리스본', country:'포르투갈', lat:38.72, lon:-9.14, mood:'aesthetic' },
+        { name:'바르셀로나', country:'스페인', lat:41.39, lon:2.17, mood:'art' },
+        { name:'로마', country:'이탈리아', lat:41.90, lon:12.50, mood:'art' },
+        { name:'프라하', country:'체코', lat:50.08, lon:14.44, mood:'art' },
+        { name:'취리히', country:'스위스', lat:47.37, lon:8.54, mood:'nature' },
+        { name:'이스탄불', country:'튀르키예', lat:41.01, lon:28.98, mood:'art' },
+        { name:'두바이', country:'UAE', lat:25.20, lon:55.27, mood:'city' },
+        { name:'케이프타운', country:'남아공', lat:-33.92, lon:18.42, mood:'nature' },
+        { name:'뉴욕', country:'미국', lat:40.71, lon:-74.01, mood:'city' },
+        { name:'로스앤젤레스', country:'미국', lat:34.05, lon:-118.24, mood:'nature' },
+        { name:'샌프란시스코', country:'미국', lat:37.77, lon:-122.42, mood:'aesthetic' },
+        { name:'밴쿠버', country:'캐나다', lat:49.28, lon:-123.12, mood:'nature' },
+        { name:'호놀룰루', country:'미국', lat:21.31, lon:-157.86, mood:'nature' },
+        { name:'리우데자네이루', country:'브라질', lat:-22.91, lon:-43.17, mood:'nature' }
+      ];
+
+      const LAND = [
+        [[-168,65],[-160,70],[-140,70],[-125,70],[-108,68],[-95,69],[-83,63],[-76,58],[-64,59],[-55,52],[-60,46],[-67,44],[-71,41],[-75,36],[-80,32],[-81,25],[-84,29],[-90,29],[-97,26],[-96,19],[-88,21],[-86,16],[-83,10],[-79,9],[-84,8],[-88,13],[-94,16],[-105,20],[-109,24],[-114,31],[-117,32],[-122,38],[-124,48],[-130,54],[-141,60],[-152,60],[-160,56],[-166,60]],
+        [[-52,60],[-42,60],[-22,70],[-20,81],[-42,83],[-60,78],[-56,69]],
+        [[-79,9],[-73,11],[-62,10],[-51,1],[-40,-3],[-35,-8],[-38,-14],[-41,-22],[-48,-26],[-53,-34],[-62,-40],[-67,-48],[-68,-55],[-74,-52],[-73,-41],[-71,-30],[-71,-18],[-80,-5],[-78,2]],
+        [[-9,37],[-9,43],[-2,43],[-4,48],[2,51],[8,54],[11,57],[10,60],[5,61],[10,65],[18,69],[28,70],[32,67],[28,60],[22,55],[18,54],[14,53],[18,50],[24,46],[28,45],[29,41],[24,38],[18,40],[16,44],[12,44],[8,44],[3,42],[-5,36]],
+        [[-6,50],[1,51],[2,53],[-2,58],[-5,57],[-4,53]],
+        [[-17,15],[-12,24],[-6,35],[10,37],[20,32],[32,31],[36,22],[42,12],[51,11],[43,1],[40,-10],[35,-24],[28,-33],[18,-34],[14,-22],[11,-8],[8,4],[1,6],[-8,5],[-14,10]],
+        [[44,-25],[48,-25],[50,-15],[48,-13],[44,-18]],
+        [[29,41],[35,42],[41,42],[48,46],[52,55],[60,60],[68,68],[85,72],[105,74],[128,72],[152,69],[170,66],[162,59],[150,58],[141,54],[136,46],[130,42],[129,36],[126,38],[122,40],[121,31],[118,24],[110,20],[108,15],[105,9],[101,3],[103,1],[99,13],[96,17],[90,22],[85,18],[78,8],[72,18],[67,24],[59,22],[52,25],[48,29],[43,12],[36,22],[32,31],[35,36],[29,38]],
+        [[130,32],[133,34],[137,35],[141,38],[142,42],[145,44],[141,44],[139,39],[135,35],[131,34]],
+        [[96,5],[104,-5],[106,-6],[100,0]],
+        [[106,-6],[115,-8],[119,-8],[110,-6]],
+        [[109,1],[117,6],[118,1],[114,-3],[110,-1]],
+        [[114,-22],[122,-17],[132,-12],[142,-11],[148,-19],[153,-28],[149,-37],[139,-36],[130,-32],[122,-34],[115,-34]],
+        [[168,-46],[172,-42],[178,-37],[174,-35],[171,-41]]
+      ];
+
+      const DEG = Math.PI/180, RAD = 180/Math.PI;
+      const norm360 = x => ((x % 360) + 360) % 360;
+      const norm180 = x => { let a = norm360(x); return a > 180 ? a - 360 : a; };
+      const projX = lon => ((lon + 180)/360)*900;
+      const projY = lat => ((90 - lat)/180)*450;
+
+      // Exact 60-gapja day pillar anchored to 2000-01-01 = 戊午 (stem 4, branch 6)
+      const STEMS_HJ = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+      const STEMS_KR = ['갑','을','병','정','무','기','경','신','임','계'];
+      const BRANCH_HJ = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+      const BRANCH_KR = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+      const STEM_INFO = [
+        { elem:'목(木)', nature:'큰 나무', vibe:'추진·개척·리더십', boost:['남','북'], desc:'곧게 뻗는 성장 기운이 강해요. 남쪽(화)으로 표현력을 펼치거나 북쪽(수)에서 뿌리를 채우면 크게 트여요.' },
+        { elem:'목(木)', nature:'꽃·덩굴', vibe:'유연·미감·적응력', boost:['남','북'], desc:'감성과 적응력이 뛰어난 타입이에요. 남쪽(화)에서 매력이 활짝 피고 북쪽(수)에서 영감이 차올라요.' },
+        { elem:'화(火)', nature:'태양', vibe:'존재감·열정·표현', boost:['서','북'], desc:'주변을 밝히는 에너지가 커요. 서쪽(금)으로 결실을 묶고 북쪽(수)으로 템포를 식히면 균형이 좋아요.' },
+        { elem:'화(火)', nature:'촛불·별빛', vibe:'섬세·몰입·감각', boost:['동','서'], desc:'디테일과 취향이 뚜렷해요. 동쪽(목)에서 새로운 연료를 얻고 서쪽(금)에서 결과물로 완성하기 좋아요.' },
+        { elem:'토(土)', nature:'큰 산', vibe:'중심·신뢰·포용', boost:['동','서'], desc:'흔들리지 않는 무게감이 강점이에요. 동쪽(목)으로 활기를 더하고 서쪽(금)으로 영역을 넓히면 좋아요.' },
+        { elem:'토(土)', nature:'정원·흙', vibe:'실속·기획·따뜻함', boost:['남','북'], desc:'꼼꼼하게 가꾸고 키워내는 힘이 있어요. 남쪽(화)의 온기와 북쪽(수)의 수분이 만나면 재물·인연이 살아나요.' },
+        { elem:'금(金)', nature:'원석·철', vibe:'결단·정의·돌파', boost:['남','북'], desc:'기준이 선명하고 결단이 빨라요. 남쪽(화)에서 다듬어지고 북쪽(수)에서 유연해지면 스케일이 커져요.' },
+        { elem:'금(金)', nature:'보석', vibe:'세련·완성·미학', boost:['북','동'], desc:'예리한 안목과 자존심이 멋져요. 북쪽(수)이 보석을 맑게 씻어 주고 동쪽(목)이 생기를 더해 줘요.' },
+        { elem:'수(水)', nature:'바다·강', vibe:'스케일·지혜·자유', boost:['동','남'], desc:'유연하고 스케일이 큰 기운이에요. 동쪽(목)으로 흐름을 풀고 남쪽(화)에서 온도를 올리면 운이 확 열려요.' },
+        { elem:'수(水)', nature:'비·이슬', vibe:'직관·감수성·통찰', boost:['동','남'], desc:'눈치와 직관이 섬세해요. 동쪽(목)에서 새 싹을 틔우고 남쪽(화)의 햇살을 받으면 자신감이 차올라요.' }
+      ];
+      function getDayPillar(dateStr) {
+        const [y,m,d] = dateStr.split('-').map(Number);
+        const anchor = Date.UTC(1995, 3, 21);
+        const cur = Date.UTC(y, m - 1, d);
+        const delta = Math.round((cur - anchor) / 86400000);
+        const si = ((8 + delta) % 10 + 10) % 10;
+        const bi = ((6 + delta) % 12 + 12) % 12;
+        return {
+          si, bi,
+          hanja: `${STEMS_HJ[si]}${BRANCH_HJ[bi]}`,
+          kr: `${STEMS_KR[si]}${BRANCH_KR[bi]}`,
+          stem: `${STEMS_HJ[si]}(${STEMS_KR[si]})`,
+          info: STEM_INFO[si]
+        };
+      }
+
+      function getSajuDir(city) {
+        const bCity = (state.birth && state.birth.city) ? state.birth.city : '서울';
+        const bLat = (state.birth && state.birth.lat !== undefined) ? Number(state.birth.lat) : 37.57;
+        const bLon = (state.birth && state.birth.lon !== undefined) ? Number(state.birth.lon) : 126.98;
+        if (city.name === bCity) return { dir:'중앙', elem:'토(土)', note:`출생지(${bCity})라 기반을 다지고 중심을 잡는 자리예요.` };
+        const ang = (Math.atan2(norm180(city.lon - bLon), city.lat - bLat) * RAD + 360) % 360;
+        if (ang >= 315 || ang < 45) return { dir:'북', elem:'수(水)', note:`${bCity} 기준 북쪽 · 생각을 정리하고 영감을 채우는 방위예요.` };
+        if (ang >= 45 && ang < 135) return { dir:'동', elem:'목(木)', note:`${bCity} 기준 동쪽 · 성장·기획·새 출발 기운이 열리는 방위예요.` };
+        if (ang >= 135 && ang < 225) return { dir:'남', elem:'화(火)', note:`${bCity} 기준 남쪽 · 매력·표현력·활기를 키우는 방위예요.` };
+        return { dir:'서', elem:'금(金)', note:`${bCity} 기준 서쪽 · 결실·커리어 기준·재물 감각을 잡는 방위예요.` };
+      }
+
+      function toJD(dStr, tStr, tz) {
+        const [y,m,d] = dStr.split('-').map(Number);
+        const [hh,mm] = tStr.split(':').map(Number);
+        let yy=y, mo=m; if (mo<=2) { yy--; mo+=12; }
+        const A=Math.floor(yy/100), B=2-A+Math.floor(A/4);
+        return Math.floor(365.25*(yy+4716))+Math.floor(30.6001*(mo+1))+d+(hh+mm/60-Number(tz))/24+B-1524.5;
+      }
+      function kepler(Md, e) {
+        const M = Md*DEG; let E = M + e*Math.sin(M)*(1+e*Math.cos(M));
+        for (let i=0;i<4;i++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+        return E;
+      }
+      function eclToEq(lD, bD, eD) {
+        const l=lD*DEG, b=bD*DEG, e=eD*DEG;
+        return {
+          dec: Math.asin(Math.max(-1,Math.min(1,Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l))))*RAD,
+          ra: norm360(Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e), Math.cos(l))*RAD)
+        };
+      }
+      function helioXYZ(el, d) {
+        const N=norm360(el.N0+el.Nd*d)*DEG, inc=(el.i0+el.id*d)*DEG, w=norm360(el.w0+el.wd*d)*DEG, e=el.e0+el.ed*d;
+        const E=kepler(norm360(el.M0+el.Md*d), e), xv=el.a*(Math.cos(E)-e), yv=el.a*Math.sqrt(1-e*e)*Math.sin(E);
+        const vw=Math.atan2(yv,xv)+w, r=Math.hypot(xv,yv);
+        return { x:r*(Math.cos(N)*Math.cos(vw)-Math.sin(N)*Math.sin(vw)*Math.cos(inc)), y:r*(Math.sin(N)*Math.cos(vw)+Math.cos(N)*Math.sin(vw)*Math.cos(inc)), z:r*(Math.sin(vw)*Math.sin(inc)) };
+      }
+      function computeLines(birth) {
+        const jd = toJD(birth.date, birth.time, birth.tz), d = jd - 2451543.5, eps = 23.4393 - 3.563e-7*d;
+        const ws=norm360(282.9404+4.70935e-5*d), es=0.016709-1.151e-9*d, Es=kepler(norm360(356.0470+0.9856002585*d), es);
+        const xvs=Math.cos(Es)-es, yvs=Math.sqrt(1-es*es)*Math.sin(Es), sunLon=norm360(Math.atan2(yvs,xvs)*RAD+ws), rs=Math.hypot(xvs,yvs);
+        const sx=rs*Math.cos(sunLon*DEG), sy=rs*Math.sin(sunLon*DEG);
+        const mp=helioXYZ({N0:norm360(125.1228-0.0529538083*d),Nd:0,i0:5.1454,id:0,w0:norm360(318.0634+0.1643573223*d),wd:0,a:1,e0:0.0549,ed:0,M0:norm360(115.3654+13.0649929509*d),Md:0},0);
+        const bodies={ sun:eclToEq(sunLon,0,eps), moon:eclToEq(norm360(Math.atan2(mp.y,mp.x)*RAD), Math.atan2(mp.z,Math.hypot(mp.x,mp.y))*RAD, eps) };
+        const ORB={
+          mercury:{N0:48.3313,Nd:3.24587e-5,i0:7.0047,id:5e-8,w0:29.1241,wd:1.01444e-5,a:0.387098,e0:0.205635,ed:5.59e-10,M0:168.6562,Md:4.0923344368},
+          venus:{N0:76.6799,Nd:2.46590e-5,i0:3.3946,id:2.75e-8,w0:54.8910,wd:1.38374e-5,a:0.723330,e0:0.006773,ed:-1.302e-9,M0:48.0052,Md:1.6021302244},
+          mars:{N0:49.5574,Nd:2.11081e-5,i0:1.8497,id:-1.78e-8,w0:286.5016,wd:2.92961e-5,a:1.523688,e0:0.093405,ed:2.516e-9,M0:18.6021,Md:0.5240207766},
+          jupiter:{N0:100.4542,Nd:2.76854e-5,i0:1.3030,id:-1.557e-7,w0:273.8777,wd:1.64505e-5,a:5.20256,e0:0.048498,ed:4.469e-9,M0:19.8950,Md:0.0830853001},
+          saturn:{N0:113.6634,Nd:2.38980e-5,i0:2.4886,id:-1.081e-7,w0:339.3939,wd:2.97661e-5,a:9.55475,e0:0.055546,ed:-9.499e-9,M0:316.9670,Md:0.0334442282}
+        };
+        for (const [k,el] of Object.entries(ORB)) {
+          const p=helioXYZ(el,d), gx=p.x+sx, gy=p.y+sy, gz=p.z;
+          bodies[k]=eclToEq(norm360(Math.atan2(gy,gx)*RAD), Math.atan2(gz,Math.hypot(gx,gy))*RAD, eps);
+        }
+        const T=(jd-2451545.0)/36525.0;
+        const gmst=norm360(280.46061837+360.98564736629*(jd-2451545.0)+0.000387933*T*T-(T*T*T)/38710000);
+        const lines=[];
+        for (const p of PLANETS) {
+          const {ra,dec}=bodies[p.id], mcLon=norm180(ra-gmst), icLon=norm180(mcLon+180);
+          lines.push({planet:p,angle:'MC',mcLon,dec,lon:mcLon,isVert:true,paths:[`M${projX(mcLon).toFixed(1)},22 L${projX(mcLon).toFixed(1)},428`]});
+          lines.push({planet:p,angle:'IC',mcLon,dec,lon:icLon,isVert:true,paths:[`M${projX(icLon).toFixed(1)},22 L${projX(icLon).toFixed(1)},428`]});
+          for (const isRising of [true,false]) {
+            const segs=[]; let cur=[], prev=null;
+            for (let lat=-64;lat<=64;lat+=2) {
+              const rhs=-Math.tan(lat*DEG)*Math.tan(dec*DEG);
+              if (rhs<-1||rhs>1) { if(cur.length>1)segs.push(cur); cur=[]; prev=null; continue; }
+              const H=Math.acos(rhs)*RAD, lon=norm180(mcLon+(isRising?-H:H));
+              if (prev!==null && Math.abs(lon-prev)>120) { if(cur.length>1)segs.push(cur); cur=[]; }
+              cur.push([projX(lon),projY(lat)]); prev=lon;
+            }
+            if (cur.length>1) segs.push(cur);
+            lines.push({planet:p,angle:isRising?'AC':'DC',mcLon,dec,isVert:false,isRising,paths:segs.map(s=>s.map((pt,i)=>`${i?'L':'M'}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' '))});
+          }
+        }
+        return lines;
+      }
+
+      function distLine(city, line) {
+        if (line.isVert) return Math.abs(norm180(city.lon - line.lon));
+        const rhs = -Math.tan(city.lat*DEG)*Math.tan(line.dec*DEG);
+        if (rhs < -1 || rhs > 1) return 999;
+        return Math.abs(norm180(city.lon - norm180(line.mcLon + (line.isRising ? -Math.acos(rhs)*RAD : Math.acos(rhs)*RAD))));
+      }
+
+      const PAIN_LABEL = { work:'일·커리어 전환', relation:'인연·관계 흐름', burnout:'일상 리셋·휴식', confidence:'자신감·새 출발' };
+      const CHARGE_LABEL = { solo:'혼자 걷기 충전', friend:'친구와 수다 충전', social:'새 만남·자극', focus:'취향·기록 몰입' };
+      const WEATHER_LABEL = { cool:'선선한 가을 공기', warm:'따뜻한 휴양 무드', crisp:'맑은 겨울 공기', spring:'포근한 봄날' };
+      const MOOD_LABEL = { aesthetic:'감성 카페·골목', city:'활기찬 대도시', nature:'바다·자연 여유', art:'미술관·건축' };
+
+      function scoreCities(lines, theme, mood, activePlanet) {
+        const wBonus = { cool:['도쿄','교토','파리','런던','서울','샌프란시스코','프라하','취리히'], warm:['발리','방콕','싱가포르','두바이','호놀룰루','시드니','리우데자네이루'], crisp:['뉴욕','런던','취리히','서울','도쿄','밴쿠버'], spring:['교토','파리','리스본','바르셀로나','로마','멜버른'] };
+        const cBonus = { solo:['교토','리스본','멜버른','샌프란시스코','취리히','프라하'], friend:['도쿄','방콕','바르셀로나','로마','시드니','파리'], social:['뉴욕','런던','싱가포르','두바이','로스앤젤레스','이스탄불'], focus:['도쿄','파리','로마','프라하','교토','바르셀로나'] };
+        const pillar = getDayPillar(state.birth.date);
+        return CITIES.map(city => {
+          let best=null, bestFit=-1, total=0;
+          for (const line of lines) {
+            if (activePlanet && line.planet.id !== activePlanet) continue;
+            const d=distLine(city,line), w=line.planet.themes[theme]??0.6;
+            const infl=Math.exp(-(d*d)/(2*6.5*6.5))*w;
+            total+=infl;
+            if (infl>bestFit) { bestFit=infl; best={line,dist:d}; }
+          }
+          const sj = getSajuDir(city);
+          let bonus = (mood && city.mood === mood) ? 0.14 : 0;
+          if (state.weather && (wBonus[state.weather]||[]).includes(city.name)) bonus += 0.08;
+          if (state.charge && (cBonus[state.charge]||[]).includes(city.name)) bonus += 0.08;
+          const isBoostDir = pillar.info.boost.includes(sj.dir);
+          if (isBoostDir) bonus += (pillar.info.boost[0] === sj.dir ? 0.10 : 0.06);
+          return { city, score: Math.max(46, Math.min(99, Math.round(52 + (total + bonus)*33))), best, isBoostDir };
+        }).sort((a,b)=>b.score-a.score);
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // 🌍 친구 지구본 핀 공유 — 공용 데이터 도우미
+      //   공유 핀에는 오직 { id, name, city, lat, lon, pillar, tag, color, ts }만 담는다.
+      //   생년월일·태어난 시간·출생 도시는 절대 저장/공유하지 않는다.
+      // ═══════════════════════════════════════════════════════════
+      const DESTINY_GLOBE_CONFIG = (function () {
+        const c = window.DESTINY_GLOBE_CONFIG || {};
+        return {
+          supabaseUrl: String(c.supabaseUrl || '').trim().replace(/\/+$/, ''),
+          supabaseAnonKey: String(c.supabaseAnonKey || '').trim(),
+          table: String(c.table || 'destiny_pins').trim() || 'destiny_pins'
+        };
+      })();
+      const SUPABASE_ON = !!(DESTINY_GLOBE_CONFIG.supabaseUrl && DESTINY_GLOBE_CONFIG.supabaseAnonKey);
+      const PIN_MAX = 40;
+      const PIN_FIELDS = ['id','name','city','lat','lon','pillar','tag','color','ts'];
+      const MY_PIN_COLOR = '#f5c97b';
+      const FRIEND_COLORS = ['#78e0b8','#7ce3ff','#ff8fb8','#b9a4ff','#ffb86b','#8ef0a8','#ff9f7a','#6fb4ff','#e8a4ff','#8ee3e0','#f7a6c8','#c7e07b'];
+      const ROOM_DEFAULT = 'friends';
+
+      const safeStorage = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+        remove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+      };
+      function randomId(prefix) {
+        let s = '';
+        try {
+          if (window.crypto && crypto.getRandomValues) {
+            const b = new Uint8Array(8);
+            crypto.getRandomValues(b);
+            s = Array.from(b, x => (x % 36).toString(36)).join('');
+          }
+        } catch (e) {}
+        if (s.length < 6) s = Math.random().toString(36).slice(2, 10);
+        return `${prefix}${s}${Date.now().toString(36).slice(-4)}`;
+      }
+      let myUid = safeStorage.get('destiny_globe_uid');
+      if (!myUid || !/^[A-Za-z0-9_-]{4,40}$/.test(myUid)) {
+        myUid = randomId('u');
+        safeStorage.set('destiny_globe_uid', myUid);
+      }
+
+      function sanitizeRoom(v) {
+        const r = String(v == null ? '' : v).trim().replace(/[^0-9A-Za-z가-힣._-]/g, '').slice(0, 24);
+        return r || ROOM_DEFAULT;
+      }
+      function sanitizeName(v) {
+        return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().replace(/\s+/g, ' ').slice(0, 12);
+      }
+      function friendColorFor(id) {
+        const s = String(id || '');
+        let h = 0;
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return FRIEND_COLORS[h % FRIEND_COLORS.length];
+      }
+      function sanitizePin(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const id = String(raw.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+        const name = sanitizeName(raw.name);
+        const city = String(raw.city || '').replace(/[<>]/g, '').trim().slice(0, 30);
+        if (!id || !name || !city) return null;
+        let lat = Number(raw.lat), lon = Number(raw.lon);
+        const knownCity = CITIES.find(c => c.name === city);
+        if (knownCity) {
+          lat = knownCity.lat; lon = knownCity.lon;
+        } else if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+          return null;
+        }
+        const pillar = String(raw.pillar || '').replace(/[<>]/g, '').trim().slice(0, 20);
+        const tag = String(raw.tag || '').replace(/[<>]/g, '').trim().slice(0, 30);
+        const color = /^#[0-9a-fA-F]{6}$/.test(String(raw.color || '')) ? String(raw.color) : friendColorFor(id);
+        const tsNum = Number(raw.ts);
+        const ts = (isFinite(tsNum) && tsNum > 0) ? Math.floor(tsNum) : Date.now();
+        return { id, name, city, lat, lon, pillar, tag, color, ts };
+      }
+      function mergePins(baseList, incomingList, uid) {
+        const out = [];
+        const add = (raw) => {
+          const p = sanitizePin(raw);
+          if (!p) return;
+          const byId = out.findIndex(x => x.id === p.id);
+          if (byId >= 0) {
+            if ((p.ts || 0) >= (out[byId].ts || 0)) out[byId] = p;
+            return;
+          }
+          // 같은 닉네임 + 같은 도시는 한 사람으로 정리
+          const byNameCity = out.findIndex(x => x.name === p.name && x.city === p.city);
+          if (byNameCity >= 0) {
+            const ex = out[byNameCity];
+            const pIsMe = !!(uid && p.id === uid), exIsMe = !!(uid && ex.id === uid);
+            if (exIsMe) return;
+            if (pIsMe) { out[byNameCity] = p; return; }
+            if ((p.ts || 0) > (ex.ts || 0)) out[byNameCity] = p;
+            return;
+          }
+          if (out.length >= PIN_MAX) {
+            let oldest = -1;
+            for (let i = 0; i < out.length; i++) {
+              if (uid && out[i].id === uid) continue;
+              if (oldest < 0 || out[i].ts < out[oldest].ts) oldest = i;
+            }
+            if (oldest < 0) return;
+            out.splice(oldest, 1);
+          }
+          out.push(p);
+        };
+        (baseList || []).forEach(add);
+        (incomingList || []).forEach(add);
+        return out.slice(0, PIN_MAX);
+      }
+      function b64urlEncode(str) {
+        const bytes = new TextEncoder().encode(String(str));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+      function b64urlDecode(str) {
+        let t = String(str || '').replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+        while (t.length % 4) t += '=';
+        const bin = atob(t);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+      function encodePinPayload(list) {
+        const clean = (list || []).map(sanitizePin).filter(Boolean).slice(0, PIN_MAX);
+        return b64urlEncode(JSON.stringify(clean));
+      }
+      function decodePinPayload(code) {
+        try {
+          const parsed = JSON.parse(b64urlDecode(code));
+          const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.pins) ? parsed.pins : []);
+          return arr.map(sanitizePin).filter(Boolean).slice(0, PIN_MAX);
+        } catch (e) { return []; }
+      }
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const Rk = 6371.0088, toRad = Math.PI / 180;
+        const dLat = (lat2 - lat1) * toRad, dLon = (lon2 - lon1) * toRad;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 2 * Rk * Math.asin(Math.min(1, Math.sqrt(a)));
+      }
+      const roomStorageKey = room => `destiny_globe_room_v1_${room}`;
+      function loadRoomPins(room) {
+        try {
+          const raw = safeStorage.get(roomStorageKey(room));
+          const arr = raw ? JSON.parse(raw) : [];
+          return mergePins([], Array.isArray(arr) ? arr : [], myUid);
+        } catch (e) { return []; }
+      }
+      function saveRoomPins(room, list) {
+        safeStorage.set(roomStorageKey(room), JSON.stringify((list || []).map(sanitizePin).filter(Boolean)));
+      }
+      function makeSamplePin(id, name, city, dateStr, color) {
+        const c = CITIES.find(x => x.name === city) || CITIES[0];
+        const pl = getDayPillar(dateStr);
+        const base = sanitizePin({ id, name, city: c.name, lat: c.lat, lon: c.lon, pillar: `${pl.hanja}(${pl.kr})`, tag: `${pl.info.elem} ${pl.info.nature}`, color, ts: 1700000000000 });
+        base.sample = true;
+        return base;
+      }
+      const SAMPLE_PINS = [
+        makeSamplePin('sample-minji', '민지', '도쿄', '1991-07-26', '#78e0b8'),
+        makeSamplePin('sample-haneul', '하늘', '파리', '1998-03-09', '#ff8fb8'),
+        makeSamplePin('sample-junho', '준호', '뉴욕', '1992-11-02', '#7ce3ff')
+      ];
+
+      let curStep = 1;
+      const totalSteps = 9;
+      const state = { birth:{date:'1995-01-01',time:'12:00',tz:'9',city:'서울',lat:37.57,lon:126.98}, theme:'love', mood:'aesthetic', pain:'work', charge:'solo', weather:'cool', activePlanet:'', selectedCity:'', room:'global', nickname:'', ownResult:false };
+      let lastScored = [];
+      let pins = [];
+      let samplePreviewOn = false;
+      let selectedPinId = null;
+      let resultVisible = false;
+
+      const visitKey = n => `destiny_visit_${n}`;
+      const memoKey = n => `destiny_memo_${n}`;
+      const isVisited = n => localStorage.getItem(visitKey(n)) === '1';
+      const getMemo = n => localStorage.getItem(memoKey(n)) || '';
+
+      function showStep(n) {
+        curStep = n;
+        document.querySelectorAll('.q-step').forEach(el => el.classList.toggle('active', Number(el.dataset.step) === n));
+        document.getElementById('stepCounter').textContent = `${n} / ${totalSteps}`;
+        document.getElementById('progFill').style.width = `${(n / totalSteps) * 100}%`;
+        document.getElementById('prevBtn').classList.toggle('hidden', n === 1);
+      }
+
+      function syncUrl() {
+        try {
+          const u = new URL(location.href);
+          u.searchParams.set('d', state.birth.date);
+          u.searchParams.set('t', state.birth.time);
+          u.searchParams.set('tz', state.birth.tz);
+          u.searchParams.set('bc', state.birth.city || '서울');
+          u.searchParams.set('blat', String(state.birth.lat ?? 37.57));
+          u.searchParams.set('blon', String(state.birth.lon ?? 126.98));
+          u.searchParams.set('g', state.theme);
+          u.searchParams.set('m', state.mood);
+          u.searchParams.set('p', state.pain);
+          u.searchParams.set('c', state.charge);
+          u.searchParams.set('w', state.weather);
+          history.replaceState(null, '', u.toString());
+        } catch (e) {}
+      }
+
+      const svg = document.getElementById('astroMap'), NS = 'http://www.w3.org/2000/svg';
+      const el = (t,a,p) => { const n=document.createElementNS(NS,t); for (const [k,v] of Object.entries(a||{})) n.setAttribute(k,v); if(p)p.appendChild(n); return n; };
+
+      function renderResult() {
+        document.getElementById('coverView').style.display = 'none';
+        document.getElementById('funnelView').style.display = 'none';
+        document.getElementById('resultView').style.display = 'block';
+        resultVisible = true;
+        const tzSign = Number(state.birth.tz)>=0 ? `+${state.birth.tz}` : state.birth.tz;
+        document.getElementById('birthPill').textContent = `${state.birth.date} · ${state.birth.time} · ${state.birth.city || '서울'} (UTC${tzSign})`;
+        const originEl = document.getElementById('sajuOriginNote');
+        if (originEl) originEl.textContent = `기준 출생지: ${state.birth.city || '서울'} · 천체 좌표 근사식(약 0.1~0.5° 오차) 기반의 재미·인사이트용 서비스입니다.`;
+        document.querySelectorAll('#themeBar .chip').forEach(b=>b.classList.toggle('active', b.dataset.theme===state.theme));
+
+        const lines = computeLines(state.birth);
+        lastScored = scoreCities(lines, state.theme, state.mood, state.activePlanet);
+        if (!state.selectedCity || !lastScored.some(x=>x.city.name===state.selectedCity)) state.selectedCity = lastScored[0].city.name;
+
+        const sel = lastScored.find(x=>x.city.name===state.selectedCity) || lastScored[0];
+        const idx = lastScored.indexOf(sel) + 1;
+        const p = sel.best.line.planet, sj = getSajuDir(sel.city), pl = getDayPillar(state.birth.date);
+        document.getElementById('heroKicker').textContent = idx === 1 ? `✨ 당신이 진짜 있어야 할 곳 #1 · ${pl.kr}일주` : `운명의 도시 후보 ${idx}위 · ${pl.kr}일주`;
+        document.getElementById('heroName').textContent = `${sel.city.name} · ${sel.city.country}`;
+        document.getElementById('heroScore').textContent = `${sel.score}점`;
+        document.getElementById('heroMeta').textContent = `${p.symbol} ${p.name} ${ANGLE_LABEL[sel.best.line.angle]} · 오차 약 ${sel.best.dist.toFixed(1)}°`;
+        document.getElementById('heroDesc').textContent = p.desc[sel.best.line.angle];
+        document.getElementById('heroSaju').textContent = `내 일주: ${pl.hanja}(${pl.kr}) · 일간 ${pl.stem} ${pl.info.elem} (${pl.info.nature} · ${pl.info.vibe}) — ${pl.info.desc} | 선택한 ${sel.city.name}: ${state.birth.city || '서울'} 기준 ${sj.dir}쪽 ${sj.elem}${sel.isBoostDir ? ' (★보완 방위 일치!)' : ''}`;
+        const rc = document.getElementById('reasonChips');
+        rc.innerHTML = [
+          `${pl.kr}일주 · ${pl.info.elem}`,
+          `${sj.dir}쪽 ${sj.elem}${sel.isBoostDir ? ' 보완' : ''}`,
+          MOOD_LABEL[state.mood],
+          PAIN_LABEL[state.pain],
+          WEATHER_LABEL[state.weather]
+        ].filter(Boolean).map(t => `<span class="reason-chip">${t}</span>`).join('');
+
+        const vBtn = document.getElementById('visitToggleBtn');
+        const vis = isVisited(sel.city.name);
+        vBtn.classList.toggle('on', vis);
+        vBtn.textContent = vis ? '✓ 다녀온 도시' : '다녀왔어요 체크';
+        vBtn.onclick = () => {
+          try { if (!isVisited(sel.city.name)) localStorage.setItem(visitKey(sel.city.name),'1'); else localStorage.removeItem(visitKey(sel.city.name)); } catch(e){}
+          renderResult();
+        };
+        const mIn = document.getElementById('cityMemoInput');
+        mIn.value = getMemo(sel.city.name);
+        mIn.onchange = () => { try { localStorage.setItem(memoKey(sel.city.name), mIn.value.trim()); } catch(e){} };
+
+        const cnt = CITIES.filter(c=>isVisited(c.name)).length;
+        document.getElementById('conquestCount').textContent = `${cnt} / ${CITIES.length}`;
+        document.getElementById('conquestBar').style.width = `${Math.round((cnt/CITIES.length)*100)}%`;
+
+        svg.innerHTML = '';
+        for (let lon=-150;lon<=150;lon+=30) el('line',{x1:projX(lon),y1:0,x2:projX(lon),y2:450,class:'grid-line'},svg);
+        for (let lat=-60;lat<=60;lat+=30) el('line',{x1:0,y1:projY(lat),x2:900,y2:projY(lat),class:'grid-line'},svg);
+        for (const poly of LAND) el('path',{d:poly.map((pt,i)=>`${i?'L':'M'}${projX(pt[0]).toFixed(1)},${projY(pt[1]).toFixed(1)}`).join(' ')+' Z',class:'land'},svg);
+        for (const line of lines) {
+          const match = !state.activePlanet || state.activePlanet===line.planet.id;
+          const op = match ? (0.35+(line.planet.themes[state.theme]??0.6)*0.55) : 0.08;
+          for (const d of line.paths) {
+            const pn = el('path',{d,stroke:line.planet.color,'stroke-opacity':op.toFixed(2),'stroke-width':match&&state.activePlanet?'2.4':'1.45','stroke-dasharray':(line.angle==='IC'||line.angle==='DC')?'4 4':'none',class:'planet-line'},svg);
+            pn.onclick = () => { state.activePlanet = state.activePlanet===line.planet.id?'':line.planet.id; renderResult(); };
+          }
+        }
+        const top6 = new Set(lastScored.slice(0,6).map(x=>x.city.name));
+        for (const e of lastScored) {
+          const x=projX(e.city.lon), y=projY(e.city.lat), isSel=e.city.name===state.selectedCity, isV=isVisited(e.city.name);
+          if (isSel) el('circle',{cx:x,cy:y,r:9.5,fill:'rgba(245,201,123,0.22)',stroke:'#f5c97b','stroke-width':1.4},svg);
+          el('circle',{cx:x,cy:y,r:isSel?4.6:(isV?4.1:(top6.has(e.city.name)?3.5:2.2)),fill:isV?'#78e0b8':(isSel?'#f5c97b':(top6.has(e.city.name)?'#f0f4ff':'rgba(220,230,255,0.5)'))},svg);
+          const hit = el('circle',{cx:x,cy:y,r:12,fill:'transparent',class:'city-hit'},svg);
+          hit.onclick = () => { state.selectedCity = e.city.name; renderResult(); };
+          if (isSel || top6.has(e.city.name) || isV) { const t=el('text',{x:x+6,y:y-5,class:'city-label'},svg); t.textContent = isV ? `✓ ${e.city.name}` : e.city.name; }
+        }
+
+        const leg = document.getElementById('planetLegend'); leg.innerHTML = '';
+        for (const pl of PLANETS) {
+          const it = document.createElement('div');
+          it.className = 'legend-item'+(state.activePlanet&&state.activePlanet!==pl.id?' dim':'');
+          it.innerHTML = `<span class="dot" style="background:${pl.color}"></span><span>${pl.symbol} ${pl.name}</span>`;
+          it.onclick = () => { state.activePlanet = state.activePlanet===pl.id?'':pl.id; renderResult(); };
+          leg.appendChild(it);
+        }
+
+        const list = document.getElementById('cityList'); list.innerHTML = '';
+        lastScored.slice(0,6).forEach((e,i)=>{
+          const pl=e.best.line.planet, ds=getSajuDir(e.city), isV=isVisited(e.city.name);
+          const b=document.createElement('button');
+          b.type='button';
+          b.className='city-row'+(e.city.name===state.selectedCity?' active':'')+(isV?' visited-row':'');
+          b.innerHTML=`<span class="rank">${i+1}</span><div class="c-meta"><div class="c-name">${isV?'✓ ':''}${e.city.name} <span style="color:var(--muted);font-weight:500;">· ${ds.dir}(${ds.elem})</span></div><div class="c-sub">${pl.symbol} ${pl.name} ${e.best.line.angle} (오차 ${e.best.dist.toFixed(1)}°)</div></div><span class="c-score">${e.score}점</span>`;
+          b.onclick=()=>{ state.selectedCity=e.city.name; renderResult(); };
+          list.appendChild(b);
+        });
+
+        // 내 결과(직접 테스트한 경우)라면 #1 운명의 도시로 내 핀을 맞춰 두고, 친구 지구본을 다시 그린다.
+        if (state.ownResult && pins.some(p => p.id === myUid)) upsertMyPin();
+        renderFriendUI();
+      }
+
+      function bindChoice(listId, key) {
+        document.querySelectorAll(`#${listId} .choice-btn`).forEach(b=>b.onclick=()=>{
+          document.querySelectorAll(`#${listId} .choice-btn`).forEach(x=>x.classList.remove('active'));
+          b.classList.add('active'); state[key]=b.dataset.val;
+        });
+      }
+      bindChoice('goalList', 'theme');
+      bindChoice('moodList', 'mood');
+      bindChoice('painList', 'pain');
+      bindChoice('chargeList', 'charge');
+      bindChoice('weatherList', 'weather');
+      document.querySelectorAll('.next-btn').forEach(b=>b.onclick=()=>{ if(curStep<totalSteps) showStep(curStep+1); });
+      document.getElementById('prevBtn').onclick=()=>{ if(curStep>1) showStep(curStep-1); };
+      document.getElementById('unknownTimeChk').onchange=e=>{
+        const ti=document.getElementById('inTime'); ti.disabled=e.target.checked; if(e.target.checked) ti.value='12:00';
+      };
+
+      document.getElementById('finishBtn').onclick=()=>{
+        const d=document.getElementById('inDate').value, t=document.getElementById('inTime').value||'12:00';
+        const rawCity=(document.getElementById('inCity').value || '서울|37.57|126.98|9').split('|');
+        const [city, lat, lon, tz] = rawCity;
+        if (!d) return;
+        const nickEl2 = document.getElementById('inNickname');
+        const roomEl2 = document.getElementById('inRoom');
+        const nick = sanitizeName(nickEl2 ? nickEl2.value : '') || '익명';
+        const newRoom = sanitizeRoom(roomEl2 ? roomEl2.value : state.room);
+        state.nickname = nick;
+        const lsEl = document.getElementById('loadSub');
+        if (lsEl) lsEl.textContent = (nick && nick !== '익명' ? nick + ' 님이' : '당신이') + ' 진짜 있어야 할 곳을 찾고 있어요 ✨';
+        state.ownResult = true;
+        safeStorage.set('destiny_globe_nick', nick);
+        if (roomEl2) roomEl2.value = newRoom;
+        const roomChanged = newRoom !== state.room;
+        state.room = newRoom;
+        if (roomChanged) {
+          pins = loadRoomPins(newRoom);
+          selectedPinId = null;
+          saveRoomAndSync();
+        }
+        state.birth={date:d,time:t,tz:tz||'9',city:city||'서울',lat:Number(lat)||37.57,lon:Number(lon)||126.98};
+        safeStorage.set('destiny_globe_sig', `${state.birth.date}|${state.birth.time}|${state.birth.tz}|${state.birth.city}`);
+        syncUrl();
+        document.querySelectorAll('.q-step').forEach(el=>el.classList.remove('active'));
+        document.getElementById('prevBtn').classList.add('hidden');
+        document.getElementById('progFill').style.width='100%';
+        document.getElementById('loadingView').style.display='block';
+        setTimeout(()=>{ document.getElementById('loadLine').textContent='거의 찾았어요! 당신의 운명의 도시는…'; }, 650);
+        setTimeout(()=>{
+          document.getElementById('loadingView').style.display='none';
+          renderResult();
+          upsertMyPin();
+          renderFriendUI();
+          if (SUPABASE_ON && roomChanged) sfFetchRoom();
+        }, 1500);
+      };
+
+      document.getElementById('startBtn').onclick=()=>{
+        document.getElementById('coverView').style.display='none';
+        document.getElementById('funnelView').style.display='block';
+        showStep(1);
+      };
+
+      document.getElementById('restartBtn').onclick=()=>{
+        document.getElementById('resultView').style.display='none';
+        document.getElementById('funnelView').style.display='none';
+        document.getElementById('coverView').style.display='flex';
+        resultVisible = false;
+        selectedPinId = null;
+        if (friendGlobe) friendGlobe.clearFocus();
+        updateCoverBadge();
+        showStep(1);
+      };
+      document.querySelectorAll('#themeBar .chip').forEach(b=>b.onclick=()=>{ state.theme=b.dataset.theme; syncUrl(); renderResult(); });
+      document.getElementById('copyLinkBtn').onclick=async()=>{
+        syncUrl();
+        try { await navigator.clipboard.writeText(location.href); } catch(e){}
+        const t=document.getElementById('copyToast'); t.style.display='block'; setTimeout(()=>t.style.display='none', 2800);
+      };
+      document.getElementById('makeCardBtn').onclick=()=>{
+        const top3=lastScored.slice(0,3);
+        const c=document.createElement('canvas'); c.width=720; c.height=900; const ctx=c.getContext('2d');
+        const g=ctx.createLinearGradient(0,0,720,900); g.addColorStop(0,'#080d1b'); g.addColorStop(1,'#1f2c52');
+        ctx.fillStyle=g; ctx.fillRect(0,0,720,900);
+        ctx.strokeStyle='rgba(245,201,123,0.45)'; ctx.lineWidth=2; ctx.strokeRect(36,36,648,828);
+        ctx.fillStyle='#f5c97b'; ctx.font='bold 24px sans-serif'; ctx.fillText('WHERE YOU BELONG',68,104);
+        ctx.fillStyle='#f0f4ff'; ctx.font='bold 42px sans-serif'; ctx.fillText('당신이 진짜 있어야 할 곳',68,170);
+        ctx.fillStyle='#98a6cc'; ctx.font='21px sans-serif'; const plCard=getDayPillar(state.birth.date); ctx.fillText(`${state.birth.date} · ${plCard.hanja}(${plCard.kr})일주 · ${plCard.info.elem} · ${THEME_LABEL[state.theme]}`,68,220);
+        let y=296;
+        top3.forEach((e,i)=>{
+          const p=e.best.line.planet, ds=getSajuDir(e.city);
+          ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fillRect(68,y,584,154);
+          ctx.fillStyle='#f5c97b'; ctx.font='bold 34px sans-serif'; ctx.fillText(`${i+1}. ${e.city.name} (${e.score}점)`,98,y+56);
+          ctx.fillStyle=p.color; ctx.font='bold 22px sans-serif'; ctx.fillText(`${p.symbol} ${p.name} ${e.best.line.angle} · 사주 ${ds.dir}(${ds.elem})`,98,y+98);
+          ctx.fillStyle='#dfe6ff'; ctx.font='20px sans-serif'; ctx.fillText(p.desc[e.best.line.angle].slice(0,29)+'…',98,y+132);
+          y+=176;
+        });
+        ctx.fillStyle='#98a6cc'; ctx.font='20px sans-serif'; ctx.fillText('내 출생 행성 지도로 확인해 보기',68,830);
+        const url=c.toDataURL('image/png');
+        document.getElementById('shareImg').src=url; document.getElementById('shareWrap').style.display='block';
+        const dl=document.getElementById('downloadCard'); dl.href=url; dl.style.display='inline-flex';
+      };
+
+      // ═══════════════════════════════════════════════════════════
+      // 🌍 공용 3D 정사영 지구본 엔진 (표지 #coverGlobe + 결과 #friendGlobe 재사용)
+      // ═══════════════════════════════════════════════════════════
+      function createGlobe(canvas, options) {
+        if (!canvas) return null;
+        const o = Object.assign({
+          designSize: canvas.width,
+          radius: canvas.width / 2 - 30,
+          initialLon: 126.98,
+          initialTiltDeg: 18,
+          autoSpeed: 0.24,
+          interactive: false,
+          isVisible: () => true,
+          cityDots: 'cover',
+          pinLabels: false,
+          onPinSelect: null
+        }, options || {});
+        const ctx = canvas.getContext('2d');
+        const DS = o.designSize, CX = DS / 2, CY = DS / 2, R = o.radius;
+        const PR = canvas.width / DS;
+        const lineScale = R / 166;
+        let rotLon = o.initialLon;
+        let tilt = o.initialTiltDeg * DEG;
+        let dragging = false, activePointer = null, lastX = 0, lastY = 0, downX = 0, downY = 0, moved = 0;
+        let lastInteract = -1e9;
+        let targetLon = null, targetTilt = null;
+        let pins = [], selectedId = null, hits = [];
+
+        function proj3D(lonDeg, latDeg) {
+          const lam = norm180(lonDeg - rotLon) * DEG;
+          const phi = latDeg * DEG;
+          const cosC = Math.sin(tilt) * Math.sin(phi) + Math.cos(tilt) * Math.cos(phi) * Math.cos(lam);
+          const x = CX + R * Math.cos(phi) * Math.sin(lam);
+          const y = CY - R * (Math.cos(tilt) * Math.sin(phi) - Math.sin(tilt) * Math.cos(phi) * Math.cos(lam));
+          return { x, y, visible: cosC >= 0, z: cosC };
+        }
+
+        function drawSphere() {
+          ctx.setTransform(PR, 0, 0, PR, 0, 0);
+          ctx.clearRect(0, 0, DS, DS);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(CX, CY, R, 0, Math.PI * 2);
+          ctx.clip();
+
+          // Ocean sphere shading
+          const og = ctx.createRadialGradient(CX - 54 * lineScale, CY - 62 * lineScale, 16 * lineScale, CX, CY, R * 1.15);
+          og.addColorStop(0, '#2b4b8a');
+          og.addColorStop(0.55, '#13254b');
+          og.addColorStop(1, '#070e20');
+          ctx.fillStyle = og;
+          ctx.fillRect(CX - R, CY - R, R * 2, R * 2);
+
+          // Graticule meridians & parallels
+          ctx.strokeStyle = 'rgba(180, 206, 255, 0.14)';
+          ctx.lineWidth = 1.1 * lineScale;
+          for (let lon = -180; lon < 180; lon += 30) {
+            ctx.beginPath();
+            let open = false;
+            for (let lat = -84; lat <= 84; lat += 6) {
+              const p = proj3D(lon, lat);
+              if (p.visible) {
+                if (!open) { ctx.moveTo(p.x, p.y); open = true; } else ctx.lineTo(p.x, p.y);
+              } else open = false;
+            }
+            ctx.stroke();
+          }
+          for (let lat = -60; lat <= 60; lat += 30) {
+            ctx.beginPath();
+            let open = false;
+            for (let lon = -180; lon <= 180; lon += 6) {
+              const p = proj3D(lon, lat);
+              if (p.visible) {
+                if (!open) { ctx.moveTo(p.x, p.y); open = true; } else ctx.lineTo(p.x, p.y);
+              } else open = false;
+            }
+            ctx.stroke();
+          }
+
+          // Continents (clamp horizon-crossing points cleanly to limb so no stray chords appear)
+          ctx.fillStyle = 'rgba(245, 201, 123, 0.30)';
+          ctx.strokeStyle = 'rgba(245, 214, 150, 0.62)';
+          ctx.lineWidth = 1.2 * lineScale;
+          for (const poly of LAND) {
+            const pts = poly.map(([lon, lat]) => proj3D(lon, lat));
+            if (!pts.some(p => p.visible)) continue;
+            ctx.beginPath();
+            pts.forEach((p, idx) => {
+              let px = p.x, py = p.y;
+              if (!p.visible) {
+                const dx = px - CX, dy = py - CY, len = Math.hypot(dx, dy) || 1;
+                px = CX + (dx / len) * R;
+                py = CY + (dy / len) * R;
+              }
+              if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Glowing city sparks
+          if (o.cityDots === 'cover') {
+            for (const c of CITIES) {
+              const p = proj3D(c.lon, c.lat);
+              if (!p.visible || p.z < 0.08) continue;
+              ctx.fillStyle = c.name === '서울' ? '#ffe08a' : 'rgba(235, 244, 255, 0.85)';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, c.name === '서울' ? 4.2 : 2.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (o.cityDots === 'subtle') {
+            for (const c of CITIES) {
+              const p = proj3D(c.lon, c.lat);
+              if (!p.visible || p.z < 0.08) continue;
+              ctx.fillStyle = c.name === '서울' ? 'rgba(255, 224, 138, 0.75)' : 'rgba(220, 236, 255, 0.4)';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, c.name === '서울' ? 2.6 : 1.7, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Rim lighting & shadow
+          const rim = ctx.createRadialGradient(CX - 30 * lineScale, CY - 34 * lineScale, R * 0.52, CX, CY, R);
+          rim.addColorStop(0, 'rgba(0,0,0,0)');
+          rim.addColorStop(0.84, 'rgba(5,9,22,0.18)');
+          rim.addColorStop(1, 'rgba(130,175,255,0.42)');
+          ctx.fillStyle = rim;
+          ctx.fillRect(CX - R, CY - R, R * 2, R * 2);
+          ctx.restore();
+
+          // Crisp outer edge
+          ctx.strokeStyle = 'rgba(245, 201, 123, 0.35)';
+          ctx.lineWidth = 1.6 * lineScale;
+          ctx.beginPath();
+          ctx.arc(CX, CY, R, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        function roundRectPath(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        function drawSinglePin(x, y, pin, time, allowNameLabel) {
+          const isSel = pin.id === selectedId;
+          const col = pin.color || (pin.isMe ? MY_PIN_COLOR : '#78e0b8');
+          if (isSel) {
+            ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
+          }
+          if (pin.isMe) {
+            const pulse = 0.5 + 0.5 * Math.sin(time / 360);
+            ctx.beginPath(); ctx.arc(x, y, 12 + pulse * 5, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(245, 201, 123, ${(0.55 - pulse * 0.4).toFixed(2)})`;
+            ctx.lineWidth = 2; ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, y, 8.2, 0, Math.PI * 2);
+            ctx.fillStyle = MY_PIN_COLOR; ctx.fill();
+            ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff6dd'; ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#1a1408'; ctx.fill();
+          } else {
+            ctx.beginPath(); ctx.arc(x, y, 6.4, 0, Math.PI * 2);
+            ctx.fillStyle = col; ctx.fill();
+            ctx.lineWidth = 1.8; ctx.strokeStyle = pin.sample ? 'rgba(255,255,255,0.55)' : '#ffffff'; ctx.stroke();
+            if (pin.sample) {
+              ctx.beginPath(); ctx.arc(x, y, 9.6, 0, Math.PI * 2);
+              ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.stroke(); ctx.setLineDash([]);
+            }
+          }
+          if (isSel) {
+            const txt = `${pin.name} · ${pin.city}`;
+            ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif';
+            const tw = ctx.measureText(txt).width;
+            const bw = tw + 18, bh = 24;
+            const bx = Math.max(4, Math.min(DS - bw - 4, x - bw / 2));
+            let by = y - 36;
+            if (by < 4) by = y + 18;
+            by = Math.max(2, Math.min(DS - bh - 2, by));
+            roundRectPath(bx, by, bw, bh, 12);
+            ctx.fillStyle = 'rgba(8, 13, 27, 0.93)'; ctx.fill();
+            ctx.lineWidth = 1.4; ctx.strokeStyle = col; ctx.stroke();
+            ctx.fillStyle = '#f5f8ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 0.5);
+          } else if (o.pinLabels && allowNameLabel && pins.length <= 9) {
+            ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif';
+            const tw = ctx.measureText(pin.name).width;
+            let tx = x + 10;
+            if (tx + tw > DS - 4) tx = Math.max(4, x - 10 - tw);
+            const ty = Math.max(10, Math.min(DS - 8, y - 9));
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6, 10, 24, 0.9)'; ctx.strokeText(pin.name, tx, ty);
+            ctx.fillStyle = pin.isMe ? '#ffe6ad' : '#e8f0ff'; ctx.fillText(pin.name, tx, ty);
+          }
+        }
+
+        function drawPins(time) {
+          hits = [];
+          if (!pins.length) return;
+          const gmap = new Map();
+          for (const pin of pins) {
+            const key = `${pin.city}|${Math.round(pin.lat * 2)}|${Math.round(pin.lon * 2)}`;
+            if (!gmap.has(key)) gmap.set(key, []);
+            gmap.get(key).push(pin);
+          }
+          const totalGroups = gmap.size;
+          for (const [, items] of gmap) {
+            const anchor3d = proj3D(items[0].lon, items[0].lat);
+            if (!anchor3d.visible || anchor3d.z < 0.03) continue;
+            const sorted = items.slice().sort((a, b) => ((b.isMe ? 1 : 0) - (a.isMe ? 1 : 0)) || ((a.ts || 0) - (b.ts || 0)));
+            const n = sorted.length;
+            const maxSlots = 5;
+            const showBadge = n > maxSlots;
+            const pinCount = showBadge ? maxSlots - 1 : n;
+            const slots = n === 1 ? 1 : (showBadge ? maxSlots : n);
+            const ringR = n === 1 ? 0 : 15;
+            const anySelectedHere = sorted.some(p => p.id === selectedId);
+            if (anySelectedHere || totalGroups <= 8 || sorted.some(p => p.isMe)) {
+              ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+              const ty = anchor3d.y + (n === 1 ? 11 : ringR + 8);
+              ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6, 10, 24, 0.9)';
+              ctx.strokeText(items[0].city, anchor3d.x, ty);
+              ctx.fillStyle = 'rgba(214, 227, 255, 0.9)';
+              ctx.fillText(items[0].city, anchor3d.x, ty);
+            }
+            for (let i = 0; i < pinCount; i++) {
+              let px = anchor3d.x, py = anchor3d.y;
+              if (slots > 1) {
+                const ang = -Math.PI / 2 + i * (Math.PI * 2 / slots);
+                px += Math.cos(ang) * ringR;
+                py += Math.sin(ang) * ringR;
+              }
+              drawSinglePin(px, py, sorted[i], time, n <= 3);
+              hits.push({ x: px, y: py, r: 19, ids: [sorted[i].id] });
+            }
+            if (showBadge) {
+              const ang = -Math.PI / 2 + pinCount * (Math.PI * 2 / slots);
+              const bx = anchor3d.x + Math.cos(ang) * ringR;
+              const by = anchor3d.y + Math.sin(ang) * ringR;
+              ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(10, 16, 34, 0.92)'; ctx.fill();
+              ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(245, 201, 123, 0.8)'; ctx.stroke();
+              ctx.fillStyle = '#ffe6ad'; ctx.font = '800 11px -apple-system, sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(`+${n - pinCount}`, bx, by + 0.5);
+              hits.push({ x: bx, y: by, r: 20, ids: sorted.slice(pinCount).map(p => p.id) });
+            }
+          }
+        }
+
+        function focusPin(id) {
+          const pin = pins.find(p => p.id === id);
+          if (!pin) return;
+          selectedId = id;
+          targetLon = pin.lon;
+          targetTilt = Math.max(-56, Math.min(56, pin.lat)) * DEG;
+          lastInteract = performance.now();
+        }
+        function clearFocus() {
+          selectedId = null;
+          targetLon = null;
+          targetTilt = null;
+          lastInteract = performance.now() - 800;
+        }
+        function setPins(list, selId) {
+          pins = (list || []).map(p => Object.assign({}, p));
+          selectedId = selId || null;
+          if (selectedId && !pins.some(p => p.id === selectedId)) selectedId = null;
+        }
+
+        if (o.interactive) {
+          const toCanvas = (ev) => {
+            const rect = canvas.getBoundingClientRect();
+            return {
+              x: (ev.clientX - rect.left) / (rect.width || 1) * DS,
+              y: (ev.clientY - rect.top) / (rect.height || 1) * DS
+            };
+          };
+          canvas.addEventListener('pointerdown', (ev) => {
+            if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+            dragging = true; activePointer = ev.pointerId;
+            lastX = downX = ev.clientX; lastY = downY = ev.clientY; moved = 0;
+            targetLon = null; targetTilt = null;
+            lastInteract = performance.now();
+            try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+            if (ev.cancelable) ev.preventDefault();
+          });
+          canvas.addEventListener('pointermove', (ev) => {
+            if (!dragging || ev.pointerId !== activePointer) return;
+            const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
+            lastX = ev.clientX; lastY = ev.clientY;
+            moved += Math.abs(dx) + Math.abs(dy);
+            const k = (180 / (Math.PI * R)) * 1.05;
+            rotLon = norm360(rotLon - dx * k);
+            tilt = Math.max(-58 * DEG, Math.min(58 * DEG, tilt + dy * (1.05 / R)));
+            lastInteract = performance.now();
+            if (ev.cancelable) ev.preventDefault();
+          });
+          const endPointer = (ev) => {
+            if (!dragging) return;
+            if (activePointer !== null && ev.pointerId !== undefined && ev.pointerId !== activePointer) return;
+            dragging = false;
+            try { if (activePointer !== null && canvas.releasePointerCapture) canvas.releasePointerCapture(activePointer); } catch (e) {}
+            activePointer = null;
+            lastInteract = performance.now();
+            if (ev.type !== 'pointercancel' && moved < 7) {
+              const pt = toCanvas(ev);
+              let found = null;
+              for (let i = hits.length - 1; i >= 0; i--) {
+                const h = hits[i];
+                if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) { found = h; break; }
+              }
+              if (found) {
+                const id = found.ids.length === 1 ? found.ids[0] : (found.ids.find(x => x !== selectedId) || found.ids[0]);
+                focusPin(id);
+                if (o.onPinSelect) o.onPinSelect(id);
+              } else {
+                clearFocus();
+                if (o.onPinSelect) o.onPinSelect(null);
+              }
+            }
+          };
+          canvas.addEventListener('pointerup', endPointer);
+          canvas.addEventListener('pointercancel', endPointer);
+        }
+
+        function tick() {
+          requestAnimationFrame(tick);
+          if (!o.isVisible()) return;
+          const now = performance.now();
+          if (targetLon !== null && !dragging) {
+            const dLon = norm180(targetLon - rotLon);
+            const dTilt = targetTilt - tilt;
+            if (Math.abs(dLon) < 0.12 && Math.abs(dTilt) < 0.0025) {
+              rotLon = norm360(targetLon); tilt = targetTilt; targetLon = null; targetTilt = null;
+            } else {
+              rotLon = norm360(rotLon + dLon * 0.095);
+              tilt += dTilt * 0.095;
+            }
+            lastInteract = now;
+          } else if (!dragging && now - lastInteract > 1500 && !selectedId) {
+            rotLon = norm360(rotLon + o.autoSpeed);
+          }
+          drawSphere();
+          if (pins.length) drawPins(now);
+        }
+        requestAnimationFrame(tick);
+
+        return {
+          setPins, focusPin, clearFocus,
+          getSelectedId: () => selectedId,
+          getRotation: () => ({ lon: rotLon, tiltDeg: tilt / DEG }),
+          getPinClientPos: (id) => {
+            const pin = pins.find(p => p.id === id);
+            if (!pin) return null;
+            const p = proj3D(pin.lon, pin.lat);
+            if (!p.visible || p.z < 0.03) return null;
+            const rect = canvas.getBoundingClientRect();
+            return { x: rect.left + p.x / DS * rect.width, y: rect.top + p.y / DS * rect.height, z: p.z };
+          }
+        };
+      }
+
+      const coverGlobe = createGlobe(document.getElementById('coverGlobe'), {
+        designSize: 392, radius: 166,
+        initialLon: 126.98, initialTiltDeg: 18, autoSpeed: 0.24,
+        interactive: false, cityDots: 'cover',
+        isVisible: () => document.getElementById('coverView').style.display !== 'none'
+      });
+      const friendGlobe = createGlobe(document.getElementById('friendGlobe'), {
+        designSize: 380, radius: 158,
+        initialLon: 126.98, initialTiltDeg: 18, autoSpeed: 0.07,
+        interactive: true, cityDots: 'subtle', pinLabels: true,
+        isVisible: () => resultVisible,
+        onPinSelect: (id) => handleGlobePinSelect(id)
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      // 🌍 친구 지구본 UI 컨트롤러 (핀 목록 · 칩 · 상세 카드 · 합치기)
+      // ═══════════════════════════════════════════════════════════
+      let globeToastTimer = null;
+      let sfLive = false, sfFailed = false, sfBusy = false;
+      const locallyDeletedPinIds = new Set();
+
+      function showGlobeToast(msg) {
+        const t = document.getElementById('globeToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(globeToastTimer);
+        globeToastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400);
+      }
+      function getDisplayPins() {
+        const list = pins.map(p => Object.assign({}, p, { isMe: p.id === myUid }));
+        if (samplePreviewOn) SAMPLE_PINS.forEach(s => list.push(Object.assign({}, s, { isMe: false, sample: true })));
+        return list.sort((a, b) =>
+          ((b.isMe ? 1 : 0) - (a.isMe ? 1 : 0)) ||
+          ((a.sample ? 1 : 0) - (b.sample ? 1 : 0)) ||
+          ((a.ts || 0) - (b.ts || 0))
+        );
+      }
+      function updateCoverBadge() {
+        const badge = document.getElementById('coverPinBadge');
+        if (!badge) return;
+        const friends = pins.filter(p => p.id !== myUid);
+        if (!friends.length) { badge.hidden = true; return; }
+        badge.hidden = false;
+        badge.textContent = `지금 ${pins.length}명의 운명의 도시가 모여 있어요`;
+      }
+      function saveRoomAndSync() {
+        saveRoomPins(state.room, pins);
+        try {
+          const u = new URL(location.href);
+          if (state.room && state.room !== 'global') u.searchParams.set('room', state.room);
+          if (pins.length) u.searchParams.set('pins', encodePinPayload(pins));
+          else u.searchParams.delete('pins');
+          history.replaceState(null, '', u.toString());
+        } catch (e) {}
+        updateCoverBadge();
+      }
+      function buildMyPin() {
+        if (!lastScored || !lastScored.length) return null;
+        const top = lastScored[0];
+        const pl = getDayPillar(state.birth.date);
+        return sanitizePin({
+          id: myUid, name: state.nickname || '익명', city: top.city.name, lat: top.city.lat, lon: top.city.lon,
+          pillar: `${pl.hanja}(${pl.kr})`, tag: `${pl.info.elem} ${pl.info.nature}`, color: MY_PIN_COLOR, ts: Date.now()
+        });
+      }
+      function upsertMyPin() {
+        const mine = buildMyPin();
+        if (!mine) return;
+        locallyDeletedPinIds.delete(myUid);
+        const prev = pins.find(p => p.id === myUid);
+        if (prev && prev.name === mine.name && prev.city === mine.city && prev.pillar === mine.pillar && prev.tag === mine.tag) return;
+        pins = mergePins(pins.filter(p => p.id !== myUid), [mine], myUid);
+        saveRoomAndSync();
+        sfUpsertPins([mine], false);
+      }
+      function removePin(pinId) {
+        const target = pins.find(p => p.id === pinId);
+        if (!target) return;
+        locallyDeletedPinIds.add(pinId);
+        pins = pins.filter(p => p.id !== pinId);
+        if (selectedPinId === pinId) {
+          selectedPinId = null;
+          if (friendGlobe) friendGlobe.clearFocus();
+        }
+        saveRoomAndSync();
+        sfDeletePin(pinId);
+        renderFriendUI();
+        showGlobeToast(`${target.name} 핀을 지웠어요`);
+      }
+      function resetAllPins() {
+        const msg = '이 방의 핀을 모두 지울까요?' + (SUPABASE_ON ? ' (실시간 방의 친구 핀도 함께 지워져요)' : '');
+        if (!window.confirm(msg)) return;
+        const old = pins.slice();
+        old.forEach(p => locallyDeletedPinIds.add(p.id));
+        pins = [];
+        selectedPinId = null;
+        if (friendGlobe) friendGlobe.clearFocus();
+        saveRoomAndSync();
+        old.forEach(p => sfDeletePin(p.id));
+        renderFriendUI();
+        showGlobeToast('핀을 모두 초기화했어요');
+      }
+      function handleGlobePinSelect(id) {
+        selectedPinId = id || null;
+        if (!id) { if (friendGlobe) friendGlobe.clearFocus(); }
+        else if (friendGlobe) friendGlobe.focusPin(id);
+        updatePinSelectionUI();
+      }
+      function selectPinById(id) {
+        const exists = getDisplayPins().some(p => p.id === id);
+        if (!exists) return;
+        selectedPinId = id;
+        if (friendGlobe) friendGlobe.focusPin(id);
+        updatePinSelectionUI();
+      }
+      function getMyReference() {
+        const mine = pins.find(p => p.id === myUid);
+        if (mine) return { name: mine.city, lat: mine.lat, lon: mine.lon };
+        const top = lastScored && lastScored[0];
+        if (top) return { name: top.city.name, lat: top.city.lat, lon: top.city.lon };
+        return null;
+      }
+      function renderPinDetail() {
+        const card = document.getElementById('pinDetail');
+        if (!card) return;
+        const display = getDisplayPins();
+        const pin = display.find(p => p.id === selectedPinId);
+        card.innerHTML = '';
+        if (!pin) {
+          if (display.length <= 1) { card.hidden = true; return; }
+          card.hidden = false;
+          const d = document.createElement('div');
+          d.className = 'fg-detail-empty';
+          d.textContent = '핀을 누르거나 아래 이름을 눌러 보세요. 지구본이 그 도시로 돌아가요.';
+          card.appendChild(d);
+          return;
+        }
+        card.hidden = false;
+        const c = CITIES.find(x => x.name === pin.city) || { country: '' };
+        card.style.setProperty('--pin-color', pin.color || '#78e0b8');
+        const head = document.createElement('div'); head.className = 'pin-card-head';
+        const dot = document.createElement('span'); dot.className = 'pin-card-dot';
+        const name = document.createElement('span'); name.className = 'pin-card-name'; name.textContent = pin.name;
+        const role = document.createElement('span');
+        role.className = 'pin-card-role' + (pin.isMe ? '' : (pin.sample ? ' sample' : ' friend'));
+        role.textContent = pin.isMe ? '나' : (pin.sample ? '예시' : '친구');
+        head.appendChild(dot); head.appendChild(name); head.appendChild(role);
+        const cityLine = document.createElement('div'); cityLine.className = 'pin-card-city';
+        cityLine.textContent = `${pin.city}${c.country ? ' · ' + c.country : ''}`;
+        const meta = document.createElement('div'); meta.className = 'pin-card-meta';
+        meta.textContent = `${pin.pillar ? '일주 ' + pin.pillar : ''}${pin.pillar && pin.tag ? ' · ' : ''}${pin.tag || ''}`;
+        const dist = document.createElement('div'); dist.className = 'pin-card-dist';
+        if (pin.isMe) {
+          dist.textContent = '✨ 내 운명의 도시예요';
+        } else {
+          const ref = getMyReference();
+          if (ref) {
+            const km = haversineKm(ref.lat, ref.lon, pin.lat, pin.lon);
+            dist.textContent = km < 1
+              ? `내 도시(${ref.name})와 같은 도시예요!`
+              : `내 도시(${ref.name})에서 약 ${Math.round(km).toLocaleString('ko-KR')} km`;
+          }
+        }
+        card.appendChild(head);
+        card.appendChild(cityLine);
+        if (meta.textContent) card.appendChild(meta);
+        if (dist.textContent) card.appendChild(dist);
+      }
+      function updatePinSelectionUI() {
+        document.querySelectorAll('#pinChips .fg-chip').forEach(el => {
+          el.classList.toggle('active', el.dataset.pinId === selectedPinId);
+        });
+        renderPinDetail();
+      }
+      function updateGlobeStatus() {
+        const el = document.getElementById('globeStatus');
+        if (!el) return;
+        el.classList.remove('live', 'warn');
+        if (!SUPABASE_ON) { el.textContent = '링크 공유 모드'; return; }
+        if (sfLive) { el.classList.add('live'); el.textContent = '실시간 연결됨'; }
+        else if (sfFailed) { el.classList.add('warn'); el.textContent = '연결 불가 · 링크 모드'; }
+        else { el.textContent = '연결 중…'; }
+      }
+      function renderFriendUI() {
+        if (!resultVisible) return;
+        const display = getDisplayPins();
+        if (selectedPinId && !display.some(p => p.id === selectedPinId)) selectedPinId = null;
+        if (friendGlobe) friendGlobe.setPins(display, selectedPinId);
+
+        const roomEl = document.getElementById('roomLabel');
+        if (roomEl) roomEl.textContent = state.room;
+        const refreshBtn = document.getElementById('refreshPinsBtn');
+        if (refreshBtn) refreshBtn.hidden = !SUPABASE_ON;
+        updateGlobeStatus();
+
+        const sampleBtn = document.getElementById('toggleSampleBtn');
+        if (sampleBtn) sampleBtn.textContent = samplePreviewOn ? '예시 친구 숨기기' : '예시 친구 3명 미리보기';
+
+        const emptyEl = document.getElementById('fgEmpty');
+        if (emptyEl) {
+          const friendCount = pins.filter(p => p.id !== myUid).length;
+          emptyEl.hidden = !(friendCount === 0 && !samplePreviewOn);
+        }
+
+        const chipsEl = document.getElementById('pinChips');
+        if (chipsEl) {
+          chipsEl.innerHTML = '';
+          display.forEach(p => {
+            const chip = document.createElement('div');
+            chip.className = 'fg-chip' + (p.id === selectedPinId ? ' active' : '') + (p.isMe ? ' me' : '') + (p.sample ? ' sample' : '');
+            chip.dataset.pinId = p.id;
+            const main = document.createElement('button');
+            main.type = 'button'; main.className = 'fg-chip-main';
+            const dot = document.createElement('span'); dot.className = 'fg-chip-dot'; dot.style.background = p.color || '#78e0b8';
+            const lbl = document.createElement('span'); lbl.className = 'fg-chip-label';
+            lbl.textContent = `${p.name} · ${p.city}${p.isMe ? ' (나)' : ''}`;
+            main.appendChild(dot); main.appendChild(lbl);
+            main.onclick = () => selectPinById(p.id);
+            chip.appendChild(main);
+            if (p.sample) {
+              const tg = document.createElement('span'); tg.className = 'fg-sample-tag'; tg.textContent = '예시';
+              chip.appendChild(tg);
+            } else {
+              const x = document.createElement('button');
+              x.type = 'button'; x.className = 'fg-chip-x'; x.textContent = '×';
+              x.setAttribute('aria-label', `${p.name} 핀 삭제`);
+              x.onclick = (ev) => { ev.stopPropagation(); removePin(p.id); };
+              chip.appendChild(x);
+            }
+            chipsEl.appendChild(chip);
+          });
+        }
+        updatePinSelectionUI();
+      }
+
+      function buildGlobeShareUrl() {
+        const u = new URL(location.href);
+        u.search = ''; u.hash = '';
+        if (state.room && state.room !== 'global') u.searchParams.set('room', state.room);
+        u.searchParams.set('pins', encodePinPayload(pins));
+        return u.toString();
+      }
+      function extractPinsFromText(text) {
+        const found = [];
+        const tokens = String(text || '').split(/\s+/).filter(Boolean);
+        for (let raw of tokens) {
+          const tok = raw.trim().replace(/^[<"'(\[]+/, '').replace(/[>"')\].,]+$/, '');
+          if (!tok) continue;
+          let code = null;
+          if (/pins=/.test(tok)) {
+            const m = tok.match(/[?&#]pins=([^&#\s]+)/);
+            if (m) code = m[1];
+            if (!code) { try { code = new URL(tok, location.href).searchParams.get('pins'); } catch (e) {} }
+          } else if (/^[A-Za-z0-9_-]{16,}={0,2}$/.test(tok)) {
+            code = tok;
+          }
+          if (!code) continue;
+          try { code = decodeURIComponent(code); } catch (e) {}
+          const list = decodePinPayload(code);
+          if (list.length) list.forEach(p => found.push(p));
+        }
+        return found;
+      }
+
+      // ── Supabase 실시간 동기화 플러그인 (설정값이 있을 때만 동작) ──
+      function sfHeaders(extra) {
+        return Object.assign({
+          apikey: DESTINY_GLOBE_CONFIG.supabaseAnonKey,
+          Authorization: `Bearer ${DESTINY_GLOBE_CONFIG.supabaseAnonKey}`
+        }, extra || {});
+      }
+      async function sfFetchRoom(opts) {
+        if (!SUPABASE_ON || sfBusy) return;
+        const manual = !!(opts && opts.manual);
+        sfBusy = true;
+        const btn = document.getElementById('refreshPinsBtn');
+        const oldLabel = btn ? btn.textContent : '';
+        if (manual && btn) { btn.disabled = true; btn.textContent = '불러오는 중…'; }
+        try {
+          const base = DESTINY_GLOBE_CONFIG.supabaseUrl;
+          const table = encodeURIComponent(DESTINY_GLOBE_CONFIG.table);
+          const room = encodeURIComponent(state.room);
+          const url = `${base}/rest/v1/${table}?select=${PIN_FIELDS.join(',')}&room=eq.${room}&order=ts.asc&limit=${PIN_MAX}`;
+          const res = await fetch(url, { headers: sfHeaders({ Accept: 'application/json' }) });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const rows = await res.json();
+          const remote = (Array.isArray(rows) ? rows : []).map(sanitizePin).filter(p => p && !locallyDeletedPinIds.has(p.id));
+          const beforeSig = JSON.stringify(pins);
+          pins = mergePins(pins, remote, myUid);
+          if (JSON.stringify(pins) !== beforeSig) { saveRoomAndSync(); renderFriendUI(); }
+          sfLive = true; sfFailed = false;
+          if (manual) showGlobeToast(remote.length ? `같은 방 친구 핀 ${remote.length}개를 불러왔어요.` : '아직 같은 방에 저장된 핀이 없어요.');
+        } catch (e) {
+          sfLive = false; sfFailed = true;
+          if (manual) showGlobeToast('불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        }
+        sfBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = oldLabel || '새로고침'; }
+        updateGlobeStatus();
+      }
+      async function sfUpsertPins(list, ignoreDuplicates) {
+        if (!SUPABASE_ON) return;
+        const rows = (list || []).map(sanitizePin).filter(Boolean).map(p => Object.assign({}, p, { room: state.room }));
+        if (!rows.length) return;
+        try {
+          const base = DESTINY_GLOBE_CONFIG.supabaseUrl;
+          const table = encodeURIComponent(DESTINY_GLOBE_CONFIG.table);
+          const res = await fetch(`${base}/rest/v1/${table}`, {
+            method: 'POST',
+            headers: sfHeaders({
+              'Content-Type': 'application/json',
+              Prefer: (ignoreDuplicates ? 'resolution=ignore-duplicates' : 'resolution=merge-duplicates') + ',return=minimal'
+            }),
+            body: JSON.stringify(rows)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          sfLive = true; sfFailed = false;
+        } catch (e) { sfLive = false; sfFailed = true; }
+        updateGlobeStatus();
+      }
+      async function sfDeletePin(pinId) {
+        if (!SUPABASE_ON) return;
+        try {
+          const base = DESTINY_GLOBE_CONFIG.supabaseUrl;
+          const table = encodeURIComponent(DESTINY_GLOBE_CONFIG.table);
+          const res = await fetch(`${base}/rest/v1/${table}?id=eq.${encodeURIComponent(pinId)}&room=eq.${encodeURIComponent(state.room)}`, {
+            method: 'DELETE',
+            headers: sfHeaders({ Prefer: 'return=minimal' })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          sfLive = true; sfFailed = false;
+        } catch (e) { sfLive = false; sfFailed = true; }
+        updateGlobeStatus();
+      }
+
+      // ── 결과 화면 버튼 연결 ──
+      document.getElementById('copyGlobeLinkBtn').onclick = async () => {
+        const url = buildGlobeShareUrl();
+        const out = document.getElementById('shareUrlOut');
+        if (out) { out.value = url; out.style.display = 'block'; }
+        let ok = false;
+        try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+        if (!ok && out) { try { out.focus(); out.select(); ok = document.execCommand('copy'); } catch (e) {} }
+        const n = pins.length;
+        showGlobeToast(ok
+          ? (n > 1 ? `친구 핀 ${n}명을 담은 링크를 복사했어요! 단톡방에 붙여넣어 보세요.`
+            : (n === 1 ? '내 핀을 담은 초대 링크를 복사했어요! 단톡방에 붙여넣어 보세요.'
+              : `방 '${state.room}' 초대 링크를 복사했어요. 친구가 테스트를 마치면 핀이 쌓여요.`))
+          : '복사가 안 되면 아래 링크를 길게 눌러 직접 복사해 주세요.');
+      };
+      document.getElementById('toggleMergeBtn').onclick = () => {
+        const p = document.getElementById('mergePanel');
+        const btn = document.getElementById('toggleMergeBtn');
+        if (!p) return;
+        p.hidden = !p.hidden;
+        if (btn) btn.textContent = p.hidden ? '친구 링크 합치기' : '합치기 닫기';
+        if (!p.hidden) { const ta = document.getElementById('mergeInput'); if (ta) ta.focus(); }
+      };
+      document.getElementById('mergePinsBtn').onclick = () => {
+        const ta = document.getElementById('mergeInput');
+        const incoming = extractPinsFromText(ta ? ta.value : '');
+        if (!incoming.length) { showGlobeToast('합칠 수 있는 친구 링크나 핀 코드를 찾지 못했어요.'); return; }
+        const beforeIds = new Set(pins.map(p => p.id));
+        incoming.forEach(p => locallyDeletedPinIds.delete(p.id));
+        const merged = mergePins(pins, incoming, myUid);
+        let added = 0;
+        merged.forEach(p => { if (!beforeIds.has(p.id)) added++; });
+        pins = merged;
+        saveRoomAndSync();
+        const newOnes = pins.filter(p => !beforeIds.has(p.id) || incoming.some(q => q.id === p.id));
+        if (SUPABASE_ON && newOnes.length) sfUpsertPins(newOnes, true);
+        renderFriendUI();
+        if (ta) ta.value = '';
+        showGlobeToast(added > 0 ? `친구 핀 ${added}명을 합쳤어요! (지금 ${pins.length}명)` : `이미 다 합쳐져 있어요. (지금 ${pins.length}명)`);
+      };
+      document.getElementById('refreshPinsBtn').onclick = () => sfFetchRoom({ manual: true });
+      document.getElementById('toggleSampleBtn').onclick = () => {
+        samplePreviewOn = !samplePreviewOn;
+        if (!samplePreviewOn && selectedPinId && SAMPLE_PINS.some(s => s.id === selectedPinId)) {
+          selectedPinId = null;
+          if (friendGlobe) friendGlobe.clearFocus();
+        }
+        renderFriendUI();
+      };
+      document.getElementById('resetPinsBtn').onclick = resetAllPins;
+
+      // ═══════════════════════════════════════════════════════════
+      // 초기화: 방·핀 불러오기(URL + localStorage) → 공유 결과 열기
+      // ═══════════════════════════════════════════════════════════
+      const qs = new URLSearchParams(location.search);
+      state.room = sanitizeRoom(qs.get('room') || ROOM_DEFAULT);
+      state.nickname = sanitizeName(safeStorage.get('destiny_globe_nick') || '');
+      pins = loadRoomPins(state.room);
+      const urlPinsCode = qs.get('pins');
+      if (urlPinsCode) {
+        const urlPins = decodePinPayload(urlPinsCode);
+        if (urlPins.length) {
+          pins = mergePins(pins, urlPins, myUid);
+          saveRoomPins(state.room, pins);
+          if (!qs.get('room')) {
+            try { const u = new URL(location.href); if (state.room && state.room !== 'global') u.searchParams.set('room', state.room); history.replaceState(null, '', u.toString()); } catch (e) {}
+          }
+        }
+      }
+      const nickInputEl = document.getElementById('inNickname');
+      const roomInputEl = document.getElementById('inRoom');
+      if (nickInputEl) {
+        nickInputEl.value = state.nickname;
+        nickInputEl.addEventListener('input', () => {
+          const h = document.getElementById('nickHint');
+          if (h) h.textContent = nickInputEl.value.trim() ? '친구 지구본에 이 이름으로 표시돼요' : "비워 두면 '익명'으로 표시돼요";
+        });
+      }
+      if (roomInputEl) roomInputEl.value = state.room;
+      updateCoverBadge();
+      updateGlobeStatus();
+      if (SUPABASE_ON) {
+        sfFetchRoom();
+        setInterval(() => { if (!document.hidden) sfFetchRoom(); }, 20000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) sfFetchRoom(); });
+      }
+
+      if (qs.get('d')) {
+        state.birth = {
+          date:qs.get('d'),
+          time:qs.get('t')||'12:00',
+          tz:qs.get('tz')||'9',
+          city:qs.get('bc')||'서울',
+          lat:qs.get('blat') ? Number(qs.get('blat')) : 37.57,
+          lon:qs.get('blon') ? Number(qs.get('blon')) : 126.98
+        };
+        if (THEME_LABEL[qs.get('g')]) state.theme = qs.get('g');
+        if (qs.get('m')) state.mood = qs.get('m');
+        if (qs.get('p')) state.pain = qs.get('p');
+        if (qs.get('c')) state.charge = qs.get('c');
+        if (qs.get('w')) state.weather = qs.get('w');
+        const sig = `${state.birth.date}|${state.birth.time}|${state.birth.tz}|${state.birth.city}`;
+        state.ownResult = !!safeStorage.get('destiny_globe_nick') && safeStorage.get('destiny_globe_sig') === sig;
+        renderResult();
+      }
+
+      // 검증용 디버그 핸들 (앱 동작에는 영향 없음)
+      window.__destinyGlobe = {
+        version: 'globe-share-1',
+        getDayPillar, sanitizePin, sanitizeName, sanitizeRoom,
+        mergePins, encodePinPayload, decodePinPayload, haversineKm, extractPinsFromText,
+        buildGlobeShareUrl: () => buildGlobeShareUrl(),
+        selectPin: (id) => selectPinById(id),
+        getState: () => ({ room: state.room, nickname: state.nickname, pins: pins.map(p => Object.assign({}, p)), myUid, supabaseOn: SUPABASE_ON, samplePreviewOn, selectedPinId }),
+        getGlobeRotation: () => (friendGlobe ? friendGlobe.getRotation() : null),
+        getPinClientPos: (id) => (friendGlobe ? friendGlobe.getPinClientPos(id) : null),
+        config: DESTINY_GLOBE_CONFIG
+      };
+    })();
+  </script>
+</body>
+</html>

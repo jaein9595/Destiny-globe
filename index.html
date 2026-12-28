@@ -604,6 +604,103 @@
     .pin-card-city { margin-top: 6px; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
     .pin-card-meta { margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: #cfe4ff; }
     .pin-card-dist { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--gold); }
+    /* 💬 핀 한 줄 메모 · 이름 눌러 수정 */
+    .pin-card-note {
+      margin-top: 8px;
+      padding: 8px 11px 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 201, 123, 0.34);
+      background: linear-gradient(135deg, rgba(245, 201, 123, 0.15), rgba(255, 143, 184, 0.08));
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-weight: 700;
+      color: #fff3d6;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .pin-card-note::before { content: "💬 "; }
+    .pin-edit-btn {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .pin-edit-btn.own {
+      border: 1px solid rgba(245, 201, 123, 0.55);
+      background: rgba(245, 201, 123, 0.16);
+      color: #ffe6ad;
+      font-weight: 800;
+    }
+    .pin-edit-btn.claim {
+      border: 1px dashed rgba(186, 204, 255, 0.32);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cfe4ff;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 38px;
+    }
+    .pin-edit-btn:active { transform: scale(0.985); }
+    .pin-note-form {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 13px;
+      border: 1px solid rgba(245, 201, 123, 0.3);
+      background: rgba(8, 13, 27, 0.55);
+      display: grid;
+      gap: 8px;
+    }
+    .pin-note-form[hidden] { display: none; }
+    .pin-note-field { display: grid; gap: 4px; font-size: 11.5px; font-weight: 700; color: #9fb2dd; text-align: left; }
+    .pin-note-field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pin-note-count { font-size: 10.5px; font-weight: 600; color: #7f8db5; }
+    .pin-note-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #0a1022;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .pin-note-input::placeholder { color: #63719a; font-weight: 500; }
+    .pin-note-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 201, 123, 0.18); }
+    .pin-note-actions { display: flex; gap: 6px; margin-top: 2px; }
+    .pin-note-save {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 201, 123, 0.6);
+      background: linear-gradient(135deg, #ffe7b0, #f5c97b);
+      color: #1a1408;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .pin-note-save:disabled { opacity: 0.6; cursor: default; }
+    .pin-note-save:active:not(:disabled) { transform: scale(0.985); }
+    .pin-note-cancel {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pin-note-hint { font-size: 11px; line-height: 1.45; color: #7f8db5; text-align: left; }
+    .fg-chip-note { font-size: 11px; margin-left: -1px; }
     /* 💞 친구와의 도시 궁합 카드 */
     .meet-card {
       margin-top: 12px;
@@ -1413,6 +1510,29 @@
       function sanitizeName(v) {
         return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().replace(/\s+/g, ' ').slice(0, 12);
       }
+      // 💬 한 줄 메모는 별도 컬럼 없이 tag 뒤에 " ||| " 구분자로 이어 붙여 저장한다(기존 태그 데이터는 그대로 하위 호환).
+      const NOTE_MAX = 60;
+      const TAG_NOTE_SEP = '|||';
+      function sanitizeNote(v) {
+        return String(v == null ? '' : v)
+          .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
+          .replace(/\|\|\|/g, '|')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .slice(0, NOTE_MAX);
+      }
+      function splitTagNote(rawTag) {
+        const s = String(rawTag == null ? '' : rawTag).replace(/[<>]/g, '').trim();
+        const i = s.indexOf(TAG_NOTE_SEP);
+        if (i < 0) return { baseTag: s, note: '' };
+        return { baseTag: s.slice(0, i).trim(), note: s.slice(i + TAG_NOTE_SEP.length).trim() };
+      }
+      function joinTagNote(baseTag, note) {
+        const b = String(baseTag == null ? '' : baseTag).replace(/[<>]/g, '').trim().slice(0, 30);
+        const n = sanitizeNote(note);
+        if (!n) return b;
+        return b ? `${b} ${TAG_NOTE_SEP} ${n}` : n;
+      }
       function friendColorFor(id) {
         const s = String(id || '');
         let h = 0;
@@ -1433,7 +1553,7 @@
           return null;
         }
         const pillar = String(raw.pillar || '').replace(/[<>]/g, '').trim().slice(0, 20);
-        const tag = String(raw.tag || '').replace(/[<>]/g, '').trim().slice(0, 30);
+        const tag = String(raw.tag || '').replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120);
         const color = /^#[0-9a-fA-F]{6}$/.test(String(raw.color || '')) ? String(raw.color) : friendColorFor(id);
         const tsNum = Number(raw.ts);
         const ts = (isFinite(tsNum) && tsNum > 0) ? Math.floor(tsNum) : Date.now();
@@ -1550,7 +1670,7 @@
         const first = String(pin.pillar || '').trim().charAt(0);
         const si = STEMS_HJ.indexOf(first);
         if (si >= 0) return MEET_ELEMS[Math.floor(si / 2)];
-        const m = String(pin.tag || '').match(/(목|화|토|금|수)/);
+        const m = splitTagNote(pin.tag).baseTag.match(/(목|화|토|금|수)/);
         return m ? m[1] : '';
       }
       function meetElemLabel(e) { return e ? `${e}(${MEET_ELEM_HANJA[e]})` : ''; }
@@ -2077,6 +2197,26 @@
           ctx.closePath();
         }
 
+        function drawNoteBadge(x, y) {
+          const bx = x + 7, by = y - 10.5, r = 5.6;
+          ctx.save();
+          // 말풍선 꼬리
+          ctx.beginPath();
+          ctx.moveTo(bx - 3.2, by + 3.6);
+          ctx.lineTo(bx - 5.4, by + 8.2);
+          ctx.lineTo(bx + 0.4, by + 4.8);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(8, 13, 27, 0.96)'; ctx.fill();
+          // 말풍선 몸통
+          ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(8, 13, 27, 0.96)'; ctx.fill();
+          ctx.lineWidth = 1.3; ctx.strokeStyle = '#ffe6ad'; ctx.stroke();
+          // 점 3개
+          ctx.fillStyle = '#ffe6ad';
+          for (const dx of [-2.2, 0, 2.2]) { ctx.beginPath(); ctx.arc(bx + dx, by, 0.9, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+
         function drawSinglePin(x, y, pin, time, allowNameLabel) {
           const isSel = pin.id === selectedId;
           const col = pin.color || (pin.isMe ? MY_PIN_COLOR : '#78e0b8');
@@ -2104,6 +2244,7 @@
               ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.stroke(); ctx.setLineDash([]);
             }
           }
+          if (splitTagNote(pin.tag).note) drawNoteBadge(x, y);
           if (isSel) {
             const txt = `${pin.name} · ${pin.city}`;
             ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif';
@@ -2485,6 +2626,11 @@
         if (!mine) return;
         locallyDeletedPinIds.delete(myUid);
         const prev = pins.find(p => p.id === myUid);
+        // 테스트를 다시 돌려도 핀에 남긴 한 줄 메모는 유지한다
+        if (prev) {
+          const prevNote = splitTagNote(prev.tag).note;
+          if (prevNote) mine.tag = joinTagNote(splitTagNote(mine.tag).baseTag, prevNote);
+        }
         if (prev && prev.name === mine.name && prev.city === mine.city && prev.pillar === mine.pillar && prev.tag === mine.tag) return;
         pins = mergePins(pins.filter(p => p.id !== myUid), [mine], myUid);
         saveRoomAndSync();
@@ -2537,6 +2683,125 @@
         if (top) return { name: top.city.name, lat: top.city.lat, lon: top.city.lon };
         return null;
       }
+      // 💬 핀 한 줄 메모 편집 상태 (선택된 핀마다 입력 중인 초안을 유지)
+      let pinEditor = null;
+      function buildPinNoteForm(pin) {
+        const isOwn = !!pin.isMe;
+        const form = document.createElement('div');
+        form.className = 'pin-note-form';
+        form.id = 'pinNoteForm';
+
+        const nameLabel = document.createElement('label');
+        nameLabel.className = 'pin-note-field';
+        nameLabel.appendChild(document.createTextNode('닉네임 (최대 12자)'));
+        const nameIn = document.createElement('input');
+        nameIn.type = 'text'; nameIn.className = 'pin-note-input'; nameIn.id = 'pinEditName';
+        nameIn.maxLength = 12; nameIn.value = pinEditor.name || '';
+        nameIn.placeholder = '닉네임 (비우면 익명)';
+        nameIn.autocomplete = 'off';
+        nameIn.addEventListener('input', () => { pinEditor.name = nameIn.value; });
+        nameIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); savePinNote(pin.id); } });
+        nameLabel.appendChild(nameIn);
+        form.appendChild(nameLabel);
+
+        const noteLabel = document.createElement('label');
+        noteLabel.className = 'pin-note-field';
+        const row = document.createElement('span'); row.className = 'pin-note-field-row';
+        const ttl = document.createElement('span'); ttl.textContent = '한 줄 메모 (최대 60자)';
+        const cnt = document.createElement('span'); cnt.className = 'pin-note-count'; cnt.id = 'pinEditCount';
+        cnt.textContent = `${(pinEditor.note || '').length}/${NOTE_MAX}`;
+        row.appendChild(ttl); row.appendChild(cnt);
+        noteLabel.appendChild(row);
+        const noteIn = document.createElement('input');
+        noteIn.type = 'text'; noteIn.className = 'pin-note-input'; noteIn.id = 'pinEditNote';
+        noteIn.maxLength = NOTE_MAX; noteIn.value = pinEditor.note || '';
+        noteIn.placeholder = '예: 올해 안에 꼭 가 보고 싶어요!';
+        noteIn.autocomplete = 'off';
+        noteIn.addEventListener('input', () => { pinEditor.note = noteIn.value; cnt.textContent = `${noteIn.value.length}/${NOTE_MAX}`; });
+        noteIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); savePinNote(pin.id); } });
+        noteLabel.appendChild(noteIn);
+        form.appendChild(noteLabel);
+
+        const actions = document.createElement('div'); actions.className = 'pin-note-actions';
+        const save = document.createElement('button');
+        save.type = 'button'; save.className = 'pin-note-save'; save.id = 'pinEditSave';
+        save.textContent = pinEditor.busy ? '저장 중…' : '저장하기';
+        save.disabled = !!pinEditor.busy;
+        save.onclick = () => savePinNote(pin.id);
+        const cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.className = 'pin-note-cancel'; cancel.id = 'pinEditCancel';
+        cancel.textContent = isOwn ? '닫기' : '취소';
+        cancel.onclick = () => {
+          pinEditor = { pinId: pin.id, open: false, name: pin.name, note: splitTagNote(pin.tag).note, busy: false };
+          updatePinSelectionUI();
+        };
+        actions.appendChild(save); actions.appendChild(cancel);
+        form.appendChild(actions);
+
+        const hint = document.createElement('div'); hint.className = 'pin-note-hint';
+        hint.textContent = SUPABASE_ON
+          ? '저장하면 지구본을 보는 모두에게 바로 보여요. 도시·일주·오행은 그대로 유지돼요.'
+          : '지금은 링크 공유 모드라 이 기기에만 저장돼요.';
+        form.appendChild(hint);
+        return form;
+      }
+
+      async function savePinNote(pinId) {
+        if (!pinEditor || pinEditor.pinId !== pinId || pinEditor.busy) return;
+        const target = pins.find(p => p.id === pinId);
+        if (!target) return;
+        const newName = sanitizeName(pinEditor.name) || '익명';
+        const newNote = sanitizeNote(pinEditor.note);
+        const baseTag = splitTagNote(target.tag).baseTag;
+        const newTag = joinTagNote(baseTag, newNote);
+        const updated = sanitizePin(Object.assign({}, target, { name: newName, tag: newTag, ts: Date.now() }));
+        if (!updated) { showGlobeToast('저장하지 못했어요. 이름을 확인해 주세요.'); return; }
+        pinEditor.busy = true;
+        pinEditor.name = updated.name;
+        pinEditor.note = newNote;
+        updatePinSelectionUI();
+
+        let result = { ok: true };
+        if (SUPABASE_ON) {
+          result = await sfPatchPin(pinId, { name: updated.name, tag: updated.tag, ts: updated.ts });
+          if (!result.ok && result.notFound) {
+            // 링크로 합쳐져 아직 서버에 없는 핀이면 새로 올려서 저장
+            const inserted = await sfUpsertPins([updated], false);
+            result = inserted ? { ok: true } : { ok: false };
+          }
+        }
+        pinEditor.busy = false;
+        if (!result.ok) {
+          showGlobeToast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+          updatePinSelectionUI();
+          return;
+        }
+
+        pins = pins.map(p => p.id === pinId ? updated : p);
+        let adopted = false;
+        if (pinId !== myUid) {
+          const iHaveOwnPin = pins.some(p => p.id === myUid && p.id !== pinId);
+          if (!iHaveOwnPin) {
+            // 다른 기기·인앱 브라우저에서 다시 들어온 경우: 이 핀을 내 핀으로 연결
+            myUid = pinId;
+            safeStorage.set('destiny_globe_uid', myUid);
+            adopted = true;
+          }
+        }
+        if (pinId === myUid) {
+          state.nickname = updated.name;
+          safeStorage.set('destiny_globe_nick', updated.name);
+          const ni = document.getElementById('inNickname');
+          if (ni) ni.value = updated.name;
+        }
+        pinEditor = { pinId: pinId, open: false, name: updated.name, note: splitTagNote(updated.tag).note, busy: false };
+        saveRoomAndSync();
+        renderFriendUI();
+        if (!SUPABASE_ON) showGlobeToast('이 기기에 저장됐어요 ✨');
+        else if (adopted) showGlobeToast('저장됐어요! 모두가 볼 수 있어요 ✨ 이제 이 핀이 내 핀이에요');
+        else showGlobeToast('저장됐어요! 모두가 볼 수 있어요 ✨');
+      }
+
       function renderPinDetail(meet) {
         const card = document.getElementById('pinDetail');
         if (!card) return;
@@ -2544,6 +2809,7 @@
         const pin = display.find(p => p.id === selectedPinId);
         card.innerHTML = '';
         if (!pin) {
+          pinEditor = null;
           if (display.length <= 1) { card.hidden = true; return; }
           card.hidden = false;
           const d = document.createElement('div');
@@ -2555,6 +2821,11 @@
         card.hidden = false;
         const c = CITIES.find(x => x.name === pin.city) || { country: '' };
         card.style.setProperty('--pin-color', pin.color || '#78e0b8');
+        const tagParts = splitTagNote(pin.tag);
+        const baseTag = tagParts.baseTag;
+        if (!pinEditor || pinEditor.pinId !== pin.id) {
+          pinEditor = { pinId: pin.id, open: !!(pin.isMe && !pin.sample), name: pin.name, note: tagParts.note, busy: false };
+        }
         const head = document.createElement('div'); head.className = 'pin-card-head';
         const dot = document.createElement('span'); dot.className = 'pin-card-dot';
         const name = document.createElement('span'); name.className = 'pin-card-name'; name.textContent = pin.name;
@@ -2565,7 +2836,7 @@
         const cityLine = document.createElement('div'); cityLine.className = 'pin-card-city';
         cityLine.textContent = `${pin.city}${c.country ? ' · ' + c.country : ''}`;
         const meta = document.createElement('div'); meta.className = 'pin-card-meta';
-        meta.textContent = `${pin.pillar ? '일주 ' + pin.pillar : ''}${pin.pillar && pin.tag ? ' · ' : ''}${pin.tag || ''}`;
+        meta.textContent = `${pin.pillar ? '일주 ' + pin.pillar : ''}${pin.pillar && baseTag ? ' · ' : ''}${baseTag || ''}`;
         const dist = document.createElement('div'); dist.className = 'pin-card-dist';
         if (pin.isMe) {
           dist.textContent = '✨ 내 운명의 도시예요';
@@ -2581,7 +2852,32 @@
         card.appendChild(head);
         card.appendChild(cityLine);
         if (meta.textContent) card.appendChild(meta);
+        if (tagParts.note) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'pin-card-note';
+          noteEl.id = 'pinNoteText';
+          noteEl.textContent = `“${tagParts.note}”`;
+          card.appendChild(noteEl);
+        }
         if (dist.textContent) card.appendChild(dist);
+        if (!pin.sample) {
+          if (pinEditor.open) {
+            card.appendChild(buildPinNoteForm(pin));
+          } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pin-edit-btn ' + (pin.isMe ? 'own' : 'claim');
+            btn.id = pin.isMe ? 'pinEditOpenBtn' : 'pinClaimBtn';
+            btn.textContent = pin.isMe
+              ? (tagParts.note ? '✏️ 내 한 줄 수정 · 닉네임 바꾸기' : '✏️ 내 한 줄 남기기 · 닉네임 바꾸기')
+              : '이 핀이 나예요 · 한 줄 남기기/수정';
+            btn.onclick = () => {
+              pinEditor = { pinId: pin.id, open: true, name: pin.name, note: tagParts.note, busy: false };
+              updatePinSelectionUI();
+            };
+            card.appendChild(btn);
+          }
+        }
         if (meet) card.appendChild(buildMeetCard(meet));
       }
 
@@ -2697,6 +2993,11 @@
             const lbl = document.createElement('span'); lbl.className = 'fg-chip-label';
             lbl.textContent = `${p.name} · ${p.city}${p.isMe ? ' (나)' : ''}`;
             main.appendChild(dot); main.appendChild(lbl);
+            if (splitTagNote(p.tag).note) {
+              const nb = document.createElement('span'); nb.className = 'fg-chip-note';
+              nb.textContent = '💬'; nb.setAttribute('aria-label', '한 줄 메모 있음');
+              main.appendChild(nb);
+            }
             main.onclick = () => selectPinById(p.id);
             chip.appendChild(main);
             if (p.sample) {
@@ -2781,9 +3082,9 @@
         updateGlobeStatus();
       }
       async function sfUpsertPins(list, ignoreDuplicates) {
-        if (!SUPABASE_ON) return;
+        if (!SUPABASE_ON) return false;
         const rows = (list || []).map(sanitizePin).filter(Boolean).map(p => Object.assign({}, p, { room: state.room }));
-        if (!rows.length) return;
+        if (!rows.length) return false;
         try {
           const base = DESTINY_GLOBE_CONFIG.supabaseUrl;
           const table = encodeURIComponent(DESTINY_GLOBE_CONFIG.table);
@@ -2797,8 +3098,37 @@
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           sfLive = true; sfFailed = false;
-        } catch (e) { sfLive = false; sfFailed = true; }
-        updateGlobeStatus();
+          updateGlobeStatus();
+          return true;
+        } catch (e) {
+          sfLive = false; sfFailed = true;
+          updateGlobeStatus();
+          return false;
+        }
+      }
+      // 💬 핀 이름·한 줄 메모만 PATCH로 수정 (도시·좌표·일주·색은 그대로)
+      async function sfPatchPin(pinId, patch) {
+        if (!SUPABASE_ON) return { ok: true };
+        try {
+          const base = DESTINY_GLOBE_CONFIG.supabaseUrl;
+          const table = encodeURIComponent(DESTINY_GLOBE_CONFIG.table);
+          const res = await fetch(`${base}/rest/v1/${table}?id=eq.${encodeURIComponent(pinId)}`, {
+            method: 'PATCH',
+            headers: sfHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+            body: JSON.stringify(patch)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          let rows = null;
+          try { rows = await res.json(); } catch (e) {}
+          if (Array.isArray(rows) && rows.length === 0) return { ok: false, notFound: true };
+          sfLive = true; sfFailed = false;
+          updateGlobeStatus();
+          return { ok: true };
+        } catch (e) {
+          sfLive = false; sfFailed = true;
+          updateGlobeStatus();
+          return { ok: false, error: String((e && e.message) || e) };
+        }
       }
       async function sfDeletePin(pinId) {
         if (!SUPABASE_ON) return;
@@ -2928,6 +3258,8 @@
         mergePins, encodePinPayload, decodePinPayload, haversineKm, extractPinsFromText,
         buildGlobeShareUrl: () => buildGlobeShareUrl(),
         computeMeetCity, getSelectedMeet: () => lastMeetResult,
+        splitTagNote, joinTagNote, sanitizeNote, savePinNote,
+        getPinEditor: () => (pinEditor ? Object.assign({}, pinEditor) : null),
         getMeet: () => (friendGlobe && friendGlobe.getMeet ? friendGlobe.getMeet() : null),
         selectPin: (id) => selectPinById(id),
         getState: () => ({ room: state.room, nickname: state.nickname, pins: pins.map(p => Object.assign({}, p)), myUid, supabaseOn: SUPABASE_ON, samplePreviewOn, selectedPinId }),
